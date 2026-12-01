@@ -211,6 +211,87 @@
   });
 
   /* ------------------------------------------------------------------
+     Boutons « Copier » (mentions légales, lien de partage)
+     ------------------------------------------------------------------ */
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy');
+      var done = function () {
+        var label = btn.querySelector('span');
+        var before = label ? label.textContent : btn.getAttribute('aria-label');
+        btn.classList.add('is-copied');
+        if (label) { label.textContent = btn.dataset.copied; } else { btn.setAttribute('aria-label', btn.dataset.copied); }
+        var live = document.getElementById('copy-live');
+        if (live) { live.textContent = btn.dataset.copied; }
+        setTimeout(function () {
+          btn.classList.remove('is-copied');
+          if (label) { label.textContent = before; } else { btn.setAttribute('aria-label', before); }
+        }, 2000);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        // Repli pour les vieux navigateurs Android
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.className = 'sr-only';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { /* rien */ }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+  if (document.querySelector('[data-copy]')) {
+    var live = document.createElement('div');
+    live.id = 'copy-live'; live.className = 'sr-only'; live.setAttribute('aria-live', 'polite');
+    document.body.appendChild(live);
+  }
+
+  /* ------------------------------------------------------------------
+     Visionneuse plein écran de la galerie
+     ------------------------------------------------------------------ */
+  document.querySelectorAll('[data-lightbox]').forEach(function (gallery) {
+    var links = Array.prototype.slice.call(gallery.querySelectorAll('a[data-full]'));
+    if (!links.length) { return; }
+    var box, img, cap, index = 0, opener = null;
+    var show = function (i) {
+      index = (i + links.length) % links.length;
+      img.src = links[index].dataset.full;
+      img.alt = links[index].querySelector('img').alt;
+      cap.textContent = links[index].dataset.caption || '';
+    };
+    var close = function () { box.hidden = true; document.body.style.overflow = ''; if (opener) { opener.focus(); } };
+    var build = function () {
+      box = document.createElement('div');
+      box.className = 'lightbox'; box.hidden = true;
+      box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+      box.innerHTML = '<button class="lightbox__close" type="button" aria-label="Fermer">×</button>'
+        + '<button class="lightbox__prev" type="button" aria-label="Précédent">‹</button>'
+        + '<figure><img alt=""><figcaption></figcaption></figure>'
+        + '<button class="lightbox__next" type="button" aria-label="Suivant">›</button>';
+      document.body.appendChild(box);
+      img = box.querySelector('img'); cap = box.querySelector('figcaption');
+      box.querySelector('.lightbox__close').addEventListener('click', close);
+      box.querySelector('.lightbox__prev').addEventListener('click', function () { show(index - 1); });
+      box.querySelector('.lightbox__next').addEventListener('click', function () { show(index + 1); });
+      box.addEventListener('click', function (e) { if (e.target === box) { close(); } });
+      box.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { close(); }
+        if (e.key === 'ArrowLeft') { show(index - 1); }
+        if (e.key === 'ArrowRight') { show(index + 1); }
+      });
+    };
+    links.forEach(function (a, i) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!box) { build(); }
+        opener = a; show(i);
+        box.hidden = false; document.body.style.overflow = 'hidden';
+        box.querySelector('.lightbox__close').focus();
+      });
+    });
+  });
+
+  /* ------------------------------------------------------------------
      Vidéo du hero : seulement sur grand écran, bonne connexion,
      sans économiseur de données ni demande de mouvement réduit
      ------------------------------------------------------------------ */

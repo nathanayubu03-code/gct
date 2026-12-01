@@ -9,7 +9,7 @@ import { layout } from '../views/layout.js';
 
 export async function notFoundPage(c) {
   const { t } = c;
-  return layout(c, { title: t('not_found_title'), description: t('not_found_text'), noindex: true }, html`
+  const page = await layout(c, { title: t('not_found_title'), description: t('not_found_text'), noindex: true }, html`
 <section class="section">
   <div class="wrap center">
     <p class="kicker">404</p>
@@ -30,6 +30,8 @@ export async function notFoundPage(c) {
     </ul>
   </div>
 </section>`);
+  page.notFound = true; // le routeur renverra le code HTTP 404
+  return page;
 }
 
 export function maintenancePage(c) {

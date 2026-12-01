@@ -8,13 +8,58 @@ import { createContext } from './lib/util.js';
 import { securityHeaders } from './lib/security.js';
 import { homePage } from './pages/home.js';
 import { notFoundPage, maintenancePage, newsletterHandler, robotsTxt } from './pages/misc.js';
+import { aboutPage, sectorsPage } from './pages/about.js';
+import { servicesPage, serviceDetailPage } from './pages/services.js';
+import { corridorsPage, trackingPage } from './pages/corridors.js';
+import { newsPage, postPage, eventsPage, eventPage, eventIcs } from './pages/news.js';
+import { departuresPage, galleryPage, careersPage, jobPage } from './pages/ops.js';
+import { faqPage, legalPage, contentPage, toolsPage } from './pages/info.js';
+import { contactPage, quotePage, sitemapXml } from './pages/contact.js';
 
-/** Table des routes : chemin → fonction. Complétée à chaque étape. */
+/** Routes fixes : chemin → fonction. */
 const ROUTES = {
   '/': homePage,
+  '/a-propos': aboutPage,
+  '/services': servicesPage,
+  '/secteurs': sectorsPage,
+  '/corridors': corridorsPage,
+  '/suivi': trackingPage,
+  '/devis': quotePage,
+  '/outils': toolsPage,
+  '/actualites': newsPage,
+  '/evenements': eventsPage,
+  '/departs': departuresPage,
+  '/galerie': galleryPage,
+  '/carrieres': careersPage,
+  '/faq': faqPage,
+  '/contact': contactPage,
+  '/mentions-legales': legalPage,
+  '/confidentialite': (c) => contentPage(c, 'confidentialite'),
+  '/conditions-generales': (c) => contentPage(c, 'conditions-generales'),
   '/newsletter': newsletterHandler,
   '/robots.txt': robotsTxt,
+  '/sitemap.xml': sitemapXml,
 };
+
+/** Routes avec paramètre : [motif, fonction(c, ...captures)]. */
+const SLUG = '([a-z0-9][a-z0-9-]{0,180})';
+const PATTERNS = [
+  [new RegExp(`^/services/${SLUG}$`), serviceDetailPage],
+  [new RegExp(`^/actualites/${SLUG}$`), postPage],
+  [new RegExp(`^/evenements/${SLUG}\\.ics$`), eventIcs],
+  [new RegExp(`^/evenements/${SLUG}$`), eventPage],
+  [new RegExp(`^/carrieres/${SLUG}$`), jobPage],
+];
+
+async function route(c) {
+  const exact = ROUTES[c.url.pathname];
+  if (exact) return exact(c);
+  for (const [re, fn] of PATTERNS) {
+    const m = re.exec(c.url.pathname);
+    if (m) return fn(c, ...m.slice(1));
+  }
+  return null;
+}
 
 /** Adresses de l'ancienne version PHP redirigées vers les nouvelles. */
 const LEGACY = { '/index.php': '/' };
@@ -53,15 +98,15 @@ async function handle(request, env) {
     status = 503;
     out = maintenancePage(c);
   } else {
-    const route = ROUTES[url.pathname];
-    if (route) {
-      out = await route(c);
-    } else {
+    out = await route(c);
+    if (out === null) {
       status = 404;
       out = await notFoundPage(c);
     }
   }
   if (out instanceof Response) return out;
+  // Une page qui renvoie la page 404 (slug inconnu) doit répondre avec le code 404
+  if (out?.notFound) status = 404;
 
   const headers = new Headers({
     'Content-Type': 'text/html; charset=utf-8',
