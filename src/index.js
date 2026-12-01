@@ -16,6 +16,8 @@ import { departuresPage, galleryPage, careersPage, jobPage, applicationSubmit } 
 import { faqPage, legalPage, contentPage, toolsPage } from './pages/info.js';
 import { contactPage, contactSubmit, sitemapXml } from './pages/contact.js';
 import { quotePage, quoteSubmit, quoteThanks } from './pages/quote.js';
+import { handleAdmin } from './admin/router.js';
+import { currentUser } from './admin/auth.js';
 
 /** Même adresse : affichage en GET, traitement du formulaire en POST. */
 const form = (show, submit) => (c, ...args) => (c.request.method === 'POST' ? submit(c, ...args) : show(c, ...args));
@@ -103,10 +105,14 @@ async function handle(request, env, ctx) {
   const c = await createContext(request, env);
   c.ctx = ctx;
 
+  // Espace d'administration : routage et en-têtes à part
+  if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return handleAdmin(c);
+
   // Mode maintenance (l'admin, à l'étape 4, pourra continuer à voir le site)
   let status = 200;
   let out;
-  if (c.setting('maintenance_mode') === '1' && !url.pathname.startsWith('/admin') && url.pathname !== '/robots.txt') {
+  // Mode maintenance : un membre de l'équipe connecté à l'admin continue à voir le site
+  if (c.setting('maintenance_mode') === '1' && url.pathname !== '/robots.txt' && !(await currentUser(c))) {
     status = 503;
     out = maintenancePage(c);
   } else {

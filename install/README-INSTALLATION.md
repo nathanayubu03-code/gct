@@ -59,6 +59,28 @@ Le site signe ses formulaires avec une clé secrète. Sans elle, il affiche « C
 2. La page d'accueil doit s'afficher avec le logo animé, les départs et les actualités de démonstration.
 3. Inscrivez une adresse e-mail à la lettre d'information en bas de page : le message « Merci, votre inscription est enregistrée » doit apparaître.
 
+## Étape 5 bis : créer le premier compte administrateur
+
+1. Ouvrez `https://votre-adresse/admin`. Tant qu'aucun compte n'existe, le site affiche la page **Créer le premier compte administrateur**.
+2. **Code d'installation** : collez la valeur du secret `APP_SECRET` saisie à l'étape 4. Seule la personne qui a configuré Cloudflare la connaît : un inconnu qui tomberait sur cette page ne peut pas créer de compte.
+3. Remplissez nom, identifiant, e-mail et mot de passe (au moins 10 caractères ; une phrase comme « Le camion part de Goma à 6h » est solide et facile à retenir).
+4. La page d'installation se ferme définitivement dès que le compte existe. Les autres comptes seront créés depuis le module **Utilisateurs**.
+
+Sécurité de l'espace d'administration :
+
+- blocage pendant 15 minutes après 5 mots de passe erronés (par appareil et par compte) ;
+- déconnexion automatique après 30 minutes sans activité (un avertissement s'affiche 2 minutes avant) ; une saisie longue en cours garde la session ouverte ;
+- nouveau mot de passe obligatoire à la première connexion d'un compte créé par un administrateur ;
+- chaque connexion, modification ou suppression est inscrite au journal d'activité avec la date et l'adresse IP ;
+- les droits de chaque rôle sont vérifiés par le serveur à chaque page, pas seulement dans le menu.
+
+| Rôle | Accès |
+|---|---|
+| Super administrateur | Tout, y compris paramètres, utilisateurs, journal et sauvegarde |
+| Responsable des opérations | Expéditions, départs, corridors, bandeau d'alerte |
+| Commercial | Devis, messages, grille tarifaire, lettre d'information |
+| Éditeur | Actualités, événements, services, pages, médias, carrières, témoignages, partenaires, bandeau d'alerte, lettre d'information |
+
 ## Étape 6 : brancher le nom de domaine
 
 1. Si vous n'avez pas encore de domaine, achetez-le dans **Domain Registration > Register Domains**. Cloudflare vend au prix coûtant, autour de 10 USD par an pour un `.com`. Pour un `.cd`, passez par un registraire congolais, puis ajoutez le domaine à Cloudflare avec **Add a domain**.
@@ -112,7 +134,7 @@ Le site utilise `public/assets/img/logo.svg`, une reproduction vectorielle anim�
 
 ## Limites à connaître
 
-- **Calcul :** l'offre gratuite limite le temps de calcul à 10 ms par requête. Les pages publiques restent en dessous. Si l'erreur 1102 apparaît (connexion à l'admin, par exemple), passez au plan **Workers Paid** à 5 USD par mois.
+- **Calcul :** l'offre gratuite limite le temps de calcul à 10 ms par requête. Les pages publiques restent en dessous. La vérification d'un mot de passe (PBKDF2, 100 000 itérations) demande environ 20 ms : la connexion à l'admin peut donc échouer de temps en temps avec l'erreur 1102 sur l'offre gratuite. Le plan **Workers Paid** (5 USD par mois, Settings > Plans) supprime ce risque. C'est le réglage recommandé dès que l'équipe utilise l'admin.
 - **Limites anti-abus :** par adresse IP et par heure, 5 demandes de devis, 5 messages de contact et 3 candidatures, plus un plafond de tentatives. Un client bloqué par erreur peut toujours appeler ou écrire sur WhatsApp.
 
 ## Travailler sur le site en local (développeurs)
