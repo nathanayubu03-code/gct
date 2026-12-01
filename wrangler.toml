@@ -2,7 +2,7 @@
 # GLOBAL CARGO TRANSPORT : configuration Cloudflare Workers
 # Guide pas à pas : install/README-INSTALLATION.md
 # =====================================================================
-name = "global-cargo-transport"
+name = "gct"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
