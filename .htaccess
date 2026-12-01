@@ -1,0 +1,63 @@
+# =====================================================================
+# GLOBAL CARGO TRANSPORT : configuration Apache (hébergement cPanel)
+# =====================================================================
+
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+ErrorDocument 404 /404.php
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # HTTPS forcé. Derrière Cloudflare, la connexion vers le serveur peut arriver
+  # en HTTP alors que le visiteur est en HTTPS : on lit X-Forwarded-Proto pour
+  # éviter une boucle de redirection. Réglage conseillé dans Cloudflare :
+  # SSL/TLS > Full (strict), avec le certificat AutoSSL de cPanel.
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Dossiers techniques jamais accessibles depuis le web
+  RewriteRule ^(includes|lang|install)(/|$) - [F,L]
+  RewriteRule ^uploads/private(/|$) - [F,L]
+
+  # Fichiers sensibles
+  RewriteRule (^|/)\.(?!well-known) - [F,L]
+  RewriteRule \.(sql|md|log|ini|bak|sh|dist)$ - [F,L]
+</IfModule>
+
+# En-têtes statiques (la CSP avec nonce est envoyée par PHP)
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "DENY"
+  Header always unset X-Powered-By
+  <FilesMatch "\.(css|js|svg|webp|png|jpe?g|gif|ico|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+
+# Compression gzip
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json image/svg+xml application/xml
+</IfModule>
+
+# Cache navigateur (les fichiers CSS/JS ont un ?v= qui change à chaque modification)
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+AddType image/svg+xml .svg
+AddType image/webp .webp
+AddType font/woff2 .woff2

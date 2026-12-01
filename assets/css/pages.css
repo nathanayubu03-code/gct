@@ -1,0 +1,22 @@
+/* =====================================================================
+   GLOBAL CARGO TRANSPORT : styles propres à certaines pages
+   ===================================================================== */
+
+/* --- Accueil : corridors --- */
+.home-corridors { display: grid; gap: 32px; align-items: center; }
+@media (min-width: 1024px) { .home-corridors { grid-template-columns: .8fr 1.2fr; gap: 48px; } }
+.corridor-list { list-style: none; margin: 20px 0 24px; padding: 0; display: grid; gap: 12px; }
+.corridor-list li { display: flex; gap: 12px; align-items: flex-start; }
+.corridor-list .icon { color: var(--sky); margin-top: 3px; }
+.corridor-list small { color: var(--muted); }
+
+/* --- Accueil : carte événement --- */
+.event-media { display: grid; place-items: center; background: linear-gradient(135deg, var(--ice), #DDEEF9); }
+.date-badge--lg { width: 96px; min-height: 104px; border-radius: 18px; box-shadow: var(--shadow-lg); }
+.date-badge--lg strong { font-size: 2.4rem; }
+.date-badge--lg span { font-size: .9rem; }
+
+/* --- 404 --- */
+.notfound-search { max-width: 520px; margin: 24px auto; text-align: left; }
+.notfound-links { justify-content: center; margin-top: 24px; }
+@media (min-width: 768px) { .notfound-search { grid-template-columns: 1fr auto; } }

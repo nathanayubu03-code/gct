@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /includes/
+Disallow: /install/
+Disallow: /uploads/private/
+Disallow: /newsletter.php
+
+Sitemap: /sitemap.php

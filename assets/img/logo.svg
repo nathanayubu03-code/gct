@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 510" role="img" aria-labelledby="gct-logo-title">
+  <title id="gct-logo-title">GLOBAL CARGO TRANSPORT : We can carry the world</title>
+  <!--
+    Reproduction vectorielle animée du logo (aigle sur le globe).
+    Pour utiliser le fichier officiel : Admin > Paramètres > Logo,
+    ou déposer assets/img/logo-officiel.png (voir README).
+    Animations : rotation lente du globe, battement léger des ailes.
+    Elles s'arrêtent si l'appareil demande moins de mouvement.
+  -->
+  <defs>
+    <radialGradient id="ocean" cx="38%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#9FD3F5"/>
+      <stop offset=".55" stop-color="#3C8FD1"/>
+      <stop offset="1" stop-color="#1D5C9E"/>
+    </radialGradient>
+    <radialGradient id="shine" cx="35%" cy="28%" r="45%">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7FA35A"/>
+      <stop offset=".5" stop-color="#A9A05C"/>
+      <stop offset="1" stop-color="#6F9A4E"/>
+    </linearGradient>
+    <linearGradient id="wingDark" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#3A3530"/>
+      <stop offset=".55" stop-color="#6E6F7C"/>
+      <stop offset="1" stop-color="#D5D8E2"/>
+    </linearGradient>
+    <linearGradient id="wingLight" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#C9CCD8"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B6A48"/>
+      <stop offset="1" stop-color="#4A3A2C"/>
+    </linearGradient>
+    <clipPath id="globeClip"><circle cx="205" cy="345" r="84"/></clipPath>
+    <path id="arc" d="M52 300 A158 158 0 1 0 358 300"/>
+    <g id="continents">
+      <!-- Europe -->
+      <path d="M185 268l12-14 17-3 12 5 9-8 13 4-4 13-14 4-16-3-14 5z"/>
+      <!-- Afrique -->
+      <path d="M180 290l25-5 15 7 12-2 8 12 15 8-7 12-10 8-3 15-7 15-8 15-8 5-6-8-4-17-7-13-5-12-12-5-10-10 2-15z"/>
+      <ellipse cx="240" cy="365" rx="3.5" ry="8" transform="rotate(20 240 365)"/>
+      <!-- Péninsule arabique -->
+      <path d="M234 288l16 4 6 12-8 4-8-8z"/>
+      <!-- Amérique du Sud (apparaît avec la rotation) -->
+      <path d="M95 300l18 2 10 12-4 18-10 16-6 22-6-2-3-20-6-18 2-18z"/>
+    </g>
+    <style>
+      .spin { animation: spin 48s linear infinite; }
+      .wing-r { transform-origin: 222px 205px; animation: flapR 3.6s ease-in-out infinite; }
+      .wing-l { transform-origin: 196px 200px; animation: flapL 3.6s ease-in-out infinite; }
+      .eagle { animation: bob 3.6s ease-in-out infinite; }
+      @keyframes spin { from { transform: translateX(0); } to { transform: translateX(-200px); } }
+      @keyframes flapR { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
+      @keyframes flapL { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(3deg); } }
+      @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+      @media (prefers-reduced-motion: reduce) { .spin, .wing-r, .wing-l, .eagle { animation: none; } }
+    </style>
+  </defs>
+
+  <!-- Texte en arc -->
+  <text font-family="'Arial Rounded MT Bold','Nunito','Plus Jakarta Sans','Arial Black',Arial,sans-serif" font-weight="900" font-size="44" fill="#0E2C6E">
+    <textPath href="#arc" startOffset="0" textLength="560" lengthAdjust="spacing">We can carry the world</textPath>
+  </text>
+
+  <!-- Globe -->
+  <circle cx="205" cy="345" r="84" fill="url(#ocean)"/>
+  <g clip-path="url(#globeClip)" fill="url(#land)" stroke="#5E7D3F" stroke-width=".8">
+    <g class="spin">
+      <use href="#continents"/>
+      <use href="#continents" x="200"/>
+    </g>
+  </g>
+  <circle cx="205" cy="345" r="84" fill="url(#shine)"/>
+  <circle cx="205" cy="345" r="84" fill="none" stroke="#1D5C9E" stroke-width="1.5" opacity=".5"/>
+
+  <!-- Aigle posé sur le globe -->
+  <g class="eagle">
+    <g class="wing-l">
+      <path d="M198 205C182 165 166 110 158 38c12 15 22 22 31 24-4 10-2 16 6 20-4 10 0 16 8 20-4 10 0 16 8 21-2 16 2 36 9 62z" fill="url(#wingLight)" stroke="#AEB3C2" stroke-width="1.2"/>
+      <path d="M180 70l10 10M178 95l12 8M181 120l12 7M185 145l11 6" stroke="#B7BCCB" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="wing-r">
+      <path d="M205 205c28-55 80-120 168-172-8 36-22 60-38 76 16-1 22 4 20 10-22 6-38 16-52 32 13 0 19 5 16 10-27 10-52 30-80 63z" fill="url(#wingDark)" stroke="#4F5260" stroke-width="1"/>
+      <path d="M262 150l26-12M247 172l25-8M290 118l30-15M318 92l28-20" stroke="#E6E8EF" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+    </g>
+    <!-- Corps -->
+    <path d="M176 176c-17 24-9 66 26 86 25-7 40-32 38-58-8-21-35-35-64-28z" fill="url(#body)"/>
+    <path d="M190 236c6 8 14 12 22 12-4 4-12 6-20 3z" fill="#F4F1EA"/>
+    <!-- Pattes -->
+    <path d="M196 252l-4 12-8 4M196 264l2 6M210 254l2 12 8 3M212 266l-1 6" stroke="#E2A912" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Tête -->
+    <path d="M182 180c-18-12-33-27-29-44 5-14 25-18 39-10 11 7 13 26 8 45z" fill="#F7F5EF" stroke="#D9D4C8" stroke-width="1"/>
+    <path d="M172 150c6 3 14 4 22 2" stroke="#E0DACB" stroke-width="1.5" fill="none"/>
+    <!-- Bec crochu -->
+    <path d="M155 134c-11-1-19 7-17 19 3-4 7-6 12-5 4 1 8 0 10-3z" fill="#F2B705" stroke="#C98F00" stroke-width="1"/>
+    <!-- Œil -->
+    <circle cx="165" cy="133" r="3.4" fill="#E8B23A"/>
+    <circle cx="165" cy="133" r="1.7" fill="#2A1C08"/>
+    <path d="M159 129c4-2 9-2 12 0" stroke="#8C7A5A" stroke-width="1.4" fill="none"/>
+  </g>
+</svg>

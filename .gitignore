@@ -1,0 +1,12 @@
+# Configuration réelle (contient les mots de passe)
+includes/config.php
+gct-config.php
+# Fichiers envoyés par les utilisateurs
+uploads/media/*
+uploads/private/*
+!uploads/media/.gitkeep
+!uploads/private/.gitkeep
+# Divers
+*.log
+.DS_Store
+/backups/
