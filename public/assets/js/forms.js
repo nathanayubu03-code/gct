@@ -264,6 +264,15 @@
     inco.addEventListener('change', upd); upd();
   }
 
+  // Le bouton WhatsApp flottant ne doit pas recouvrir « Envoyer » sur téléphone
+  var wa = document.querySelector('.wa-float');
+  var navBar = form.querySelector('[data-quote-nav]');
+  if (wa && navBar && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      wa.classList.toggle('is-hidden', entries[0].isIntersecting);
+    }).observe(navBar);
+  }
+
   show(startStep, false);
   updateCalc();
 })();
