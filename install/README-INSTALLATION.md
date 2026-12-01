@@ -38,13 +38,13 @@ Cet identifiant n'est pas un secret : il ne donne accès à rien sans votre comp
 4. Réglages du projet :
    - **Project name** : `global-cargo-transport`
    - **Build command** : laissez vide
-   - **Deploy command** : `npx wrangler d1 migrations apply gct-db --remote && npx wrangler deploy`
+   - **Deploy command** : laissez `npx wrangler deploy` (valeur par défaut). Les tables de la base sont créées automatiquement avant chaque déploiement (section `[build]` de `wrangler.toml`).
    - **Production branch** : la branche qui contient le site (aujourd'hui `claude/gallant-pascal-mr0bee`, plus tard `main`)
 5. Cliquez **Create and deploy**.
 
 Le premier déploiement crée les tables et y place les données de départ. Il prend une à deux minutes. Ensuite, chaque modification envoyée sur GitHub met le site à jour automatiquement.
 
-Si le déploiement échoue avec un message d'autorisation sur D1, ouvrez **Settings > Builds > API token** et donnez au jeton la permission **D1 : Edit**, puis relancez le déploiement.
+Si le déploiement échoue avec la ligne « [migrations] ÉCHEC », ouvrez **Settings > Builds > API token** et donnez au jeton la permission **D1 : Edit**, puis relancez le déploiement.
 
 ## Étape 4 : ajouter la clé secrète
 

@@ -31,6 +31,11 @@ migrations_dir = "migrations"
 # binding = "FILES"
 # bucket_name = "gct-fichiers"
 
+# Avant chaque déploiement sur les serveurs Cloudflare : création ou mise à jour
+# des tables de la base (scripts/migrate-ci.mjs). Sans effet sur un ordinateur.
+[build]
+command = "node scripts/migrate-ci.mjs"
+
 # Identifiant de version : sert à forcer la mise à jour du cache CSS/JS à chaque déploiement
 [version_metadata]
 binding = "CF_VERSION_METADATA"
