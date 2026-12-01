@@ -62,7 +62,7 @@ function fieldHtml(c, f, row, errors, lang = null) {
       return html`<div class="field${wide}"><span class="label">${label}</span>
         ${v ? html`<div class="image-preview"><img src="/${v}" alt="" loading="lazy"><label class="check"><input type="checkbox" name="${col}__remove" value="1"> Retirer l'image</label></div>` : ''}
         ${filesEnabled(c.env)
-          ? html`<input class="input input--file" name="${col}__file" type="file" accept="image/jpeg,image/png,image/webp" data-resize="${f.maxWidth || 1600}" ${f.crop ? raw(`data-crop="${f.crop}"`) : ''}>
+          ? html`<input class="input input--file" name="${col}__file" type="file" aria-label="${f.label} : choisir un fichier" accept="image/jpeg,image/png,image/webp" data-resize="${f.maxWidth || 1600}" ${f.crop ? raw(`data-crop="${f.crop}"`) : ''}>
             <span class="hint">${f.crop ? `Recadrée au format ${f.crop}, ` : ''}réduite à ${f.maxWidth || 1600} px de large et convertie en WebP avant l'envoi.</span>`
           : html`<p class="hint">Stockage R2 non activé : envoi d'images indisponible (voir le guide d'installation).</p>`}
         ${err}</div>`;

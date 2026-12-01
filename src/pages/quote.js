@@ -145,7 +145,7 @@ ${pageHead(t('nav_quote'), t('quote_lead'))}
     <div class="progress" aria-hidden="true"><div class="progress__bar" data-progress></div></div>
 
     <form class="quote-form" action="/devis" method="post" enctype="multipart/form-data" data-quote-form data-draft-key="gct-devis" novalidate
-          data-coef-air="${c.setting('vol_coef_air', '6000')}" data-coef-road="${c.setting('vol_coef_road', '333')}" data-coef-sea="${c.setting('vol_coef_sea', '1000')}">
+          data-coef-air="${c.setting('vol_coef_air', '6000')}" data-coef-road="${c.setting('vol_coef_road', '333')}" data-coef-sea="${c.setting('vol_coef_sea', '1000')}" data-usd-cdf="${c.setting('usd_cdf_rate', '0')}">
       ${await formFields(c, 'quote')}
       <input type="hidden" name="depart" value="${val('depart')}">
 
@@ -240,7 +240,7 @@ ${pageHead(t('nav_quote'), t('quote_lead'))}
         <div class="calc-live" data-calc-live hidden aria-live="polite">
           <div><span>${t('volume')}</span><strong data-live="m3">—</strong></div>
           <div><span>${t('chargeable_weight')}</span><strong data-live="kg">—</strong></div>
-          ${tariffs.length ? html`<div data-live-estimate hidden><span>${t('estimate')}</span><strong data-live="usd">—</strong><small>${t('estimate_disclaimer')}</small></div>` : ''}
+          ${tariffs.length ? html`<div data-live-estimate hidden><span>${t('estimate')}</span><strong data-live="usd">—</strong><small data-live="cdf"></small><small>${t('estimate_disclaimer')}</small></div>` : ''}
         </div>
         ${tariffs.length ? raw(`<script type="application/json" id="tariffs-data" nonce="${c.nonce}">${JSON.stringify(tariffs).replace(/</g, '\\u003c')}</script>`) : ''}
       </fieldset>
@@ -414,7 +414,7 @@ ${pageHead(t('quote_thanks_title'), t('quote_thanks_lead'))}
       <p class="muted">${t('request_number')}</p>
       <p class="ref-number">${ref}</p>
       <p>${t('quote_thanks_text', { channel: t('reply_by_' + quote.reply_pref) })}</p>
-      ${quote.estimate_usd ? html`<p class="notice">${t('estimate')} : <strong>${quote.estimate_usd} USD</strong><br><small>${t('estimate_disclaimer')}</small></p>` : ''}
+      ${quote.estimate_usd ? html`<p class="notice">${t('estimate')} : <strong>${quote.estimate_usd} USD</strong>${Number(c.setting('usd_cdf_rate')) > 0 ? html` (≈ ${Math.round(quote.estimate_usd * Number(c.setting('usd_cdf_rate'))).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} CDF)` : ''}<br><small>${t('estimate_disclaimer')}</small></p>` : ''}
       <div class="cta-final__actions">
         <a class="btn btn--wa" href="${waLink(c, waText)}" rel="noopener" target="_blank">${icon('whatsapp')}${t('also_whatsapp')}</a>
         <a class="btn btn--ghost" href="/">${t('back_home')}</a>

@@ -206,7 +206,7 @@ h2 { font-size: 1.08rem; }
 .textarea--code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88rem; }
 .row-actions { margin-top: 16px; }
 .danger-zone { margin-top: 24px; padding-top: 16px; border-top: 1px dashed #F4C4C4; }
-.danger-zone h2 { font-size: .9rem; color: var(--danger); }
+.danger-zone h2 { font-size: .9rem; color: #A11F1F; }
 
 /* Éditeur riche */
 .rte { border: 1.5px solid #B9CCDC; border-radius: var(--radius); background: #fff; overflow: hidden; }

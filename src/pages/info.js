@@ -191,7 +191,7 @@ ${pageHead(t('nav_tools'), t('tools_lead'))}
   <div class="wrap">
     <h2 id="inco-h">${t('incoterms_title')}</h2>
     <p class="muted">${t('incoterms_lead')}</p>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="${t('scroll_table')}">
       <table class="table table--sticky">
         <thead><tr>
           <th scope="col">Incoterm</th><th scope="col">${t('inco_modes')}</th><th scope="col">${t('inco_risk')}</th>
@@ -217,7 +217,7 @@ ${pageHead(t('nav_tools'), t('tools_lead'))}
 <section class="section section--ice" id="conteneurs" aria-labelledby="ct-h">
   <div class="wrap">
     <h2 id="ct-h">${t('containers_title')}</h2>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="${t('scroll_table')}">
       <table class="table">
         <thead><tr><th scope="col">${t('type')}</th><th scope="col">${t('inner_dims')}</th><th scope="col">${t('volume')}</th><th scope="col">${t('max_payload')}</th></tr></thead>
         <tbody>${CONTAINERS.map(([a, b, v, p]) => html`<tr><th scope="row">${a}</th><td>${b}</td><td>${v}</td><td>${p}</td></tr>`)}</tbody>

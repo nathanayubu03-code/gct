@@ -155,8 +155,8 @@ export async function eventsPage(c) {
     <h2 class="h3">${t('months').split(',')[m - 1]} ${y}</h2>
     <a class="btn btn--ghost btn--sm" href="?vue=calendrier&amp;mois=${next}" aria-label="${t('next')}">›</a>
   </div>
-  <div class="cal__grid" role="grid">
-    ${t('weekdays_short').split(',').map((w) => html`<div class="cal__head" role="columnheader">${w}</div>`)}
+  <div class="cal__grid">
+    ${t('weekdays_short').split(',').map((w) => html`<div class="cal__head" aria-hidden="true">${w}</div>`)}
     ${cells}
   </div>
   ${events.length ? html`<div class="event-list cal__list">${events.map((ev) => eventCard(c, ev))}</div>` : html`<p class="muted mt-1">${t('no_events_month')}</p>`}
@@ -225,7 +225,8 @@ ${pageHead(title, `${c.formatDate(ev.starts_at, true)}${ev.location ? ' · ' + e
     location: { '@type': 'Place', name: ev.location || 'Goma', address: ev.location || 'Goma, RDC' },
     description: excerpt(tr(ev, 'description'), 300), organizer: { '@id': c.abs('/#organization') },
   };
-  return layout(c, { title, description: excerpt(tr(ev, 'description')), nav: 'news', jsonld: [ld], breadcrumbs: [[t('nav_events'), '/evenements'], [title, null]] }, body);
+  const evDesc = excerpt(tr(ev, 'description')) || `${title} : ${c.formatDate(ev.starts_at, true)}${ev.location ? ', ' + ev.location : ''}. ${c.setting('site_short_name')}.`;
+  return layout(c, { title, description: evDesc, nav: 'news', jsonld: [ld], breadcrumbs: [[t('nav_events'), '/evenements'], [title, null]] }, body);
 }
 
 /** Fichier .ics « Ajouter à mon agenda » (heure de Goma = UTC+2). */

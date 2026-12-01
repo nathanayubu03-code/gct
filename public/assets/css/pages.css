@@ -125,7 +125,7 @@
 .event-row h3 a:hover { color: var(--blue); text-decoration: underline; }
 .event-row p { margin: 0 0 4px; }
 .event-row .icon { width: 1rem; height: 1rem; vertical-align: -2px; }
-.event-list--past .date-badge { background: var(--idle); }
+.event-list--past .date-badge { background: var(--muted); }
 .cal__nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .cal__nav h2 { margin: 0; text-transform: capitalize; }
 .cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
@@ -234,7 +234,7 @@
 .team-card { text-align: center; }
 .team-card__photo, .fleet-card__photo { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); margin-bottom: 12px; }
 .fleet-card__photo { aspect-ratio: 4 / 3; }
-.sector-card__label { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--sky); margin: 12px 0 2px; }
+.sector-card__label { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--sky-text); margin: 12px 0 2px; }
 h1 .icon, h2 .icon, h3 .icon { display: inline-block; vertical-align: -.15em; }
 /* Calendrier sur mobile : une pastille par événement, la liste détaillée suit la grille */
 @media (max-width: 767px) {
@@ -265,7 +265,7 @@ h1 .icon, h2 .icon, h3 .icon { display: inline-block; vertical-align: -.15em; }
 .js .stepper { display: flex; list-style: none; margin: 0 0 10px; padding: 0; gap: 4px; justify-content: space-between; }
 .js .progress { display: block; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 24px; }
 .progress__bar { height: 100%; width: 20%; background: linear-gradient(90deg, var(--blue), var(--sky)); border-radius: inherit; transition: width .35s ease; }
-.stepper li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: .72rem; font-weight: 700; color: var(--idle); }
+.stepper li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: .72rem; font-weight: 700; color: var(--muted); }
 .stepper .icon { width: 36px; height: 36px; padding: 7px; border-radius: 50%; background: var(--ice); border: 2px solid var(--line); box-sizing: border-box; }
 .stepper li.is-current { color: var(--blue); }
 .stepper li.is-current .icon { background: var(--blue); color: #fff; border-color: var(--blue); }

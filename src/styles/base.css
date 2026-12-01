@@ -7,7 +7,8 @@
   --blue: #006FB3;          /* bleu institutionnel */
   --blue-dark: #005A92;     /* survol des boutons */
   --blue-deep: #004A78;
-  --sky: #0093DD;           /* accents, icônes, bordures actives */
+  --sky: #0093DD;           /* accents, icônes, bordures actives (pas pour le petit texte : 3,4:1) */
+  --sky-text: #0077B6;      /* bleu ciel assombri pour le texte : contraste 4,9:1 (WCAG AA) */
   --white: #FFFFFF;
   --ice: #F2F7FB;           /* cartes, sections alternées */
   --line: #DCE8F2;          /* bordures */
@@ -63,7 +64,7 @@ ul, ol { padding-left: 1.2em; }
 .section__head { max-width: 720px; margin-bottom: 32px; }
 .section__head--center { margin-left: auto; margin-right: auto; text-align: center; }
 .section__head p { color: var(--muted); font-size: 1.05rem; }
-.kicker { display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sky); margin-bottom: 8px; }
+.kicker { display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sky-text); margin-bottom: 8px; }
 @media (min-width: 768px) { .section { padding: 80px 0; } :root { --gutter: 24px; } }
 
 /* --- Boutons --- */
@@ -111,7 +112,7 @@ ul, ol { padding-left: 1.2em; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--blue); min-width: 0; }
 .brand img { width: 46px; height: 58px; }
 .brand__name { font-weight: 700; font-size: .95rem; line-height: 1.1; letter-spacing: .01em; }
-.brand__name small { display: block; font-size: .62rem; letter-spacing: .14em; color: var(--sky); font-weight: 700; }
+.brand__name small { display: block; font-size: .62rem; letter-spacing: .14em; color: var(--sky-text); font-weight: 700; }
 
 .nav-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--blue); font-weight: 700; cursor: pointer; }
 .nav-toggle .icon { width: 1.4rem; height: 1.4rem; }

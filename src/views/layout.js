@@ -123,7 +123,7 @@ ${page.jsonld.map((d) => jsonLd(c, d))}
 </head>
 <body class="${page.bodyClass}">
 <a class="skip-link" href="#main">${t('skip_to_content')}</a>
-<img class="site-watermark" src="${logo}" alt="" aria-hidden="true" width="620" height="790" loading="lazy" decoding="async">
+<img class="site-watermark" src="${logo}" alt="" aria-hidden="true" width="620" height="790" decoding="async">
 
 <div class="topbar">
   <div class="wrap">
@@ -149,7 +149,7 @@ ${alert ? html`
 
 <header class="site-header" id="site-header">
   <div class="wrap site-header__inner">
-    <a class="brand" href="/" aria-label="${shortName + ', ' + t('home')}">
+    <a class="brand" href="/">
       <img src="${logo}" alt="" width="46" height="58">
       <span class="brand__name">GLOBAL CARGO<br>TRANSPORT<small>SARL</small></span>
     </a>

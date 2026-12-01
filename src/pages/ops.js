@@ -32,7 +32,7 @@ ${pageHead(t('nav_departures'), t('departures_lead'))}
       ${modes.map((m) => html`<a href="/departs?mode=${m}" ${mode === m ? html`aria-current="page"` : ''}>${icon(modeIcon(m))}${modeLabel(c, m)}</a>`)}
     </nav>` : ''}
     ${deps.length ? html`
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="${t('scroll_table')}">
       <table class="table table--cards">
         <caption class="sr-only">${t('nav_departures')}</caption>
         <thead><tr><th scope="col">${t('date')}</th><th scope="col">${t('route')}</th><th scope="col">${t('quote_mode')}</th><th scope="col">${t('cutoff')}</th><th scope="col">${t('capacity')}</th><th scope="col"><span class="sr-only">${t('book_place')}</span></th></tr></thead>

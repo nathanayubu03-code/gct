@@ -247,6 +247,9 @@
       }
       estBox.hidden = !usd;
       estBox.querySelector('[data-live="usd"]').textContent = usd ? '≈ ' + fmt(Math.round(usd), 0) + ' USD' : '—';
+      // Équivalent en francs congolais au taux réglé dans l'admin
+      var rate = num(form.dataset.usdCdf);
+      estBox.querySelector('[data-live="cdf"]').textContent = usd && rate ? '≈ ' + fmt(Math.round(usd * rate / 100) * 100, 0) + ' CDF' : '';
     }
   };
   form.addEventListener('input', updateCalc);

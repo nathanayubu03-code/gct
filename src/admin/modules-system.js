@@ -268,7 +268,7 @@ export async function settingsModule(c, rest) {
     if (IMAGE_KEYS.includes(r.skey)) {
       return html`<div class="field field--wide"><span class="label">${r.label}</span>
         ${val(r) ? html`<div class="image-preview image-preview--contain"><img src="/${val(r)}" alt=""></div>` : html`<p class="hint">Aucune image.</p>`}
-        ${filesEnabled(c.env) ? html`<input class="input input--file" name="${r.skey}__file" type="file" accept="image/png,image/webp,image/jpeg" ${r.skey === 'logo_path' ? raw('data-resize="800" data-keep-format') : raw('data-resize="1600"')}>` : html`<p class="hint">Activez R2 pour envoyer une image.</p>`}
+        ${filesEnabled(c.env) ? html`<input class="input input--file" name="${r.skey}__file" type="file" aria-label="${r.label} : choisir un fichier" accept="image/png,image/webp,image/jpeg" ${r.skey === 'logo_path' ? raw('data-resize="800" data-keep-format') : raw('data-resize="1600"')}>` : html`<p class="hint">Activez R2 pour envoyer une image.</p>`}
         ${r.skey === 'logo_path' ? html`<span class="hint">Logo officiel en PNG ou WebP à fond transparent. Le logo vectoriel animé reste disponible avec « Revenir au logo par défaut ».</span>` : ''}
         <label class="check"><input type="checkbox" name="${r.skey}__reset" value="1"> Revenir à l'image par défaut</label>${err}</div>`;
     }

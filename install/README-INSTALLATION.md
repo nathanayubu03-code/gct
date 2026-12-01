@@ -10,6 +10,8 @@ Pas de serveur à louer. L'offre gratuite suffit pour démarrer : 100 000 visite
 
 Tout se fait depuis le navigateur, sans terminal. Comptez 20 minutes.
 
+Voir aussi : [GUIDE-ADMIN.md](GUIDE-ADMIN.md) pour l'utilisation quotidienne, et [ELEMENTS-A-FOURNIR.md](ELEMENTS-A-FOURNIR.md) pour les contenus à préparer.
+
 ---
 
 ## Étape 1 : créer le compte Cloudflare
@@ -110,6 +112,10 @@ Sans cette étape, aucune demande n'est perdue : tout est enregistré dans la ba
 6. Les notifications arrivent à l'adresse du paramètre `mail_to` (par défaut globalcargotransport@gmail.com).
 
 Pour vérifier : envoyez une demande de devis avec votre propre adresse e-mail. Vous devez recevoir l'accusé de réception, et l'adresse de l'entreprise la notification. Si rien n'arrive, regardez **Workers > global-cargo-transport > Logs** : un refus de Resend y est noté.
+
+## Mises à jour du site
+
+Chaque modification envoyée sur la branche de production de GitHub redéploie le site automatiquement. Les changements de structure de la base (fichiers du dossier `migrations/`) s'appliquent tout seuls pendant le déploiement, dans l'ordre, une seule fois chacun. Ils n'effacent jamais les données saisies dans l'admin.
 
 ## Mettre le site en pause
 

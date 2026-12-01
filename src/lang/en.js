@@ -302,7 +302,7 @@ export default {
   "upcoming_events": "Upcoming",
   "no_upcoming_events": "No upcoming events for now.",
   "past_events": "Past events",
-  "events_lead": "Trade fairs, exhibitions, workshops and route launches.",
+  "events_lead": "Trade fairs, exhibitions, workshops and route launches organised or attended by GLOBAL CARGO TRANSPORT in Goma and the region.",
   "display": "View",
   "view_list": "List",
   "view_calendar": "Calendar",
@@ -467,5 +467,6 @@ export default {
   "keep_reference": "Keep this number: it lets us find your request quickly.",
   "reply_by_whatsapp": "WhatsApp",
   "reply_by_appel": "phone",
-  "reply_by_email": "email"
+  "reply_by_email": "email",
+  "scroll_table": "Table: scroll horizontally"
 };

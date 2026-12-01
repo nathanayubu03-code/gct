@@ -302,7 +302,7 @@ export default {
   "upcoming_events": "À venir",
   "no_upcoming_events": "Aucun événement à venir pour le moment.",
   "past_events": "Événements passés",
-  "events_lead": "Foires, salons, ateliers et lancements de lignes.",
+  "events_lead": "Foires, salons, ateliers et lancements de lignes organisés ou suivis par GLOBAL CARGO TRANSPORT à Goma et dans la région.",
   "display": "Affichage",
   "view_list": "Liste",
   "view_calendar": "Calendrier",
@@ -467,5 +467,6 @@ export default {
   "keep_reference": "Notez ce numéro : il permet de retrouver votre demande rapidement.",
   "reply_by_whatsapp": "WhatsApp",
   "reply_by_appel": "téléphone",
-  "reply_by_email": "e-mail"
+  "reply_by_email": "e-mail",
+  "scroll_table": "Tableau : faites défiler horizontalement"
 };

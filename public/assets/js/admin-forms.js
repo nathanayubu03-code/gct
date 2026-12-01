@@ -118,7 +118,7 @@
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* ancien navigateur */ }
     TOOLS.forEach(function (t) {
       var b = document.createElement('button');
-      b.type = 'button'; b.textContent = t[1]; b.title = t[2]; b.setAttribute('aria-label', t[2]);
+      b.type = 'button'; b.textContent = t[1]; b.title = t[2]; b.setAttribute('aria-label', t[1] + ' ' + t[2]);
       b.addEventListener('mousedown', function (e) { e.preventDefault(); });
       b.addEventListener('click', function () {
         if (t[0] === 'source') {
