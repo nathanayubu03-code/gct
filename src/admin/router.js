@@ -7,8 +7,53 @@ import { securityHeaders } from '../lib/security.js';
 import { currentUser, cookieName } from './auth.js';
 import { can, moduleByKey } from './permissions.js';
 import {
-  setupPage, loginPage, logoutHandler, changePasswordPage, forgotPage, resetPage, dashboardPage, placeholderPage,
+  setupPage, loginPage, logoutHandler, changePasswordPage, forgotPage, resetPage, dashboardPage,
 } from './pages.js';
+import { handleResource } from './crud.js';
+import * as R from './resources.js';
+import { quotesModule, messagesModule, applicationsModule, shipmentsModule, careersTabs } from './modules-clients.js';
+import {
+  mediaModule, mediaTabs, newsletterModule, settingsModule, usersModule, journalModule, backupModule,
+  tariffSettingsPanel, saveTariffSettings,
+} from './modules-system.js';
+
+const res = (r) => (c, rest) => handleResource(c, r, rest);
+
+/** Module → fonction(c, reste de l'adresse). */
+const HANDLERS = {
+  devis: quotesModule,
+  messages: messagesModule,
+  expeditions: shipmentsModule,
+  departs: res(R.departs),
+  corridors: res(R.corridors),
+  tarifs: (c, rest) => (rest === 'reglages' ? saveTariffSettings(c) : handleResource(c, { ...R.tarifs, tabs: tariffSettingsPanel }, rest)),
+  alertes: res(R.alertes),
+  actualites: res(R.actualites),
+  evenements: res(R.evenements),
+  services: res(R.services),
+  temoignages: res(R.temoignages),
+  partenaires: res(R.partenaires),
+  pages: (c, rest) => {
+    const [sub, ...more] = (rest || '').split('/');
+    const r = R.PAGES_SUBS[sub || 'textes'];
+    return r ? handleResource(c, r, more.join('/')) : null;
+  },
+  medias: (c, rest) => {
+    if (rest === 'albums' || (rest || '').startsWith('albums/')) {
+      return handleResource(c, { ...R.albums, tabs: () => mediaTabs('albums') }, rest.slice(7));
+    }
+    return mediaModule(c, rest);
+  },
+  carrieres: (c, rest) => {
+    if (rest === 'candidatures' || (rest || '').startsWith('candidatures/')) return applicationsModule(c, rest.slice(13));
+    return handleResource(c, { ...R.offres, tabs: () => careersTabs('offres') }, rest);
+  },
+  newsletter: newsletterModule,
+  parametres: settingsModule,
+  utilisateurs: usersModule,
+  journal: journalModule,
+  sauvegarde: backupModule,
+};
 
 const PUBLIC = {
   '/admin/installation': setupPage,
@@ -58,5 +103,7 @@ async function route(c) {
     // Contrôle serveur du rôle : accès refusé même si l'adresse est tapée à la main
     return new Response(null, { status: 303, headers: { Location: `${c.url.origin}/admin?interdit=1` } });
   }
-  return placeholderPage(c, key);
+  const rest = path.split('/').slice(3).join('/');
+  const out = await HANDLERS[key](c, rest);
+  return out ?? new Response('Page introuvable', { status: 404 });
 }

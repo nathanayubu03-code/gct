@@ -73,7 +73,7 @@ export async function trackingPage(c) {
            FROM shipments WHERE tracking_number = ?`, number);
       if (shipment) {
         events = await all(c.db,
-          'SELECT status, event_at, location, public_comment FROM shipment_events WHERE shipment_id = ? ORDER BY event_at DESC, id DESC', shipment.id);
+          'SELECT status, event_at, location, public_comment FROM shipment_events WHERE shipment_id = ? ORDER BY substr(event_at, 1, 16) DESC, id DESC', shipment.id);
       } else {
         error = t('tracking_not_found');
       }

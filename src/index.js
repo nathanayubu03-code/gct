@@ -105,6 +105,19 @@ async function handle(request, env, ctx) {
   const c = await createContext(request, env);
   c.ctx = ctx;
 
+  // Images et documents publics envoyés depuis la médiathèque (bucket R2, dossier media/)
+  const media = /^\/media\/([a-f0-9]{32}\.(?:webp|jpg|png|pdf))$/.exec(url.pathname);
+  if (media) {
+    const obj = env.FILES ? await env.FILES.get('media/' + media[1]) : null;
+    if (!obj) return new Response('Introuvable', { status: 404 });
+    const h = new Headers({ 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' });
+    obj.writeHttpMetadata(h);
+    // Un PDF est toujours téléchargé, jamais affiché dans la page du site
+    if (media[1].endsWith('.pdf')) h.set('Content-Disposition', 'attachment');
+    h.set('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
+    return new Response(obj.body, { headers: h });
+  }
+
   // Espace d'administration : routage et en-têtes à part
   if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return handleAdmin(c);
 

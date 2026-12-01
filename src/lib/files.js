@@ -36,12 +36,15 @@ export async function checkUpload(file, allowed) {
   return { ok: true, error: '', file, type, bytes };
 }
 
-/** Enregistre dans R2 sous un nom aléatoire. Renvoie la clé de stockage. */
-export async function storeUpload(env, folder, checked) {
+/**
+ * Enregistre dans R2 sous un nom aléatoire. Renvoie la clé de stockage.
+ * opts.inline : fichier affiché dans le navigateur (images publiques) plutôt que téléchargé.
+ */
+export async function storeUpload(env, folder, checked, opts = {}) {
   const id = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
   const key = `${folder}/${id}.${checked.type.ext}`;
   await env.FILES.put(key, checked.bytes, {
-    httpMetadata: { contentType: checked.type.mime, contentDisposition: 'attachment' },
+    httpMetadata: { contentType: checked.type.mime, contentDisposition: opts.inline ? 'inline' : 'attachment' },
     customMetadata: { originalName: String(checked.file.name || '').slice(0, 200) },
   });
   return key;

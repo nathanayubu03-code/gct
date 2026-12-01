@@ -20,6 +20,7 @@ const head = (c, title) => html`<!doctype html>
 <link rel="stylesheet" href="${c.asset('assets/css/admin.css')}">
 <script nonce="${c.nonce}">document.documentElement.className='js';try{if(localStorage.getItem('gct-admin-nav')==='collapsed')document.documentElement.classList.add('nav-collapsed')}catch(e){}</script>
 <script src="${c.asset('assets/js/admin.js')}" defer></script>
+<script src="${c.asset('assets/js/admin-forms.js')}" defer></script>
 </head>`;
 
 /** Page de l'admin avec barre latérale. */

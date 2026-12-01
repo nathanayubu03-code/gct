@@ -377,14 +377,3 @@ function quotesChart(months) {
     <table class="sr-only"><caption>Demandes de devis par mois</caption><tbody>${months.map(([k, n]) => html`<tr><th>${k}</th><td>${n}</td></tr>`)}</tbody></table>
   </figure>`;
 }
-
-/** Module pas encore construit (étape 5). */
-export function placeholderPage(c, key) {
-  const m = moduleByKey[key];
-  return adminLayout(c, { title: m[1], module: key }, html`
-  <div class="panel">
-    <h1>${m[1]}</h1>
-    <p>Ce module sera disponible à la prochaine mise à jour de l'espace d'administration.</p>
-    <p><a href="/admin">Retour au tableau de bord</a></p>
-  </div>`);
-}
