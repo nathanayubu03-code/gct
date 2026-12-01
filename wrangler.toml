@@ -23,6 +23,14 @@ database_name = "gct-db"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
+# Stockage des fichiers envoyés (pièces jointes de devis, CV) : bucket R2 PRIVÉ.
+# Facultatif. Pour l'activer : créez le bucket « gct-fichiers » dans Cloudflare (R2),
+# puis retirez les # des trois lignes ci-dessous. Sans lui, le champ pièce jointe
+# est masqué et les candidatures se font par e-mail.
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "gct-fichiers"
+
 # Identifiant de version : sert à forcer la mise à jour du cache CSS/JS à chaque déploiement
 [version_metadata]
 binding = "CF_VERSION_METADATA"
@@ -38,7 +46,11 @@ fallthrough = true
 # Vide : le site utilise l adresse de la requête (pratique avant d avoir un domaine).
 SITE_URL = ""
 APP_ENV = "production"
+# Expéditeur des e-mails, sur un domaine vérifié chez Resend.
+# Ex. "GLOBAL CARGO TRANSPORT <devis@globalcargotransport.com>". Vide : aucun e-mail n'est envoyé.
+MAIL_FROM = ""
 
 # Secret à définir dans le tableau de bord (Settings > Variables and Secrets)
 # ou avec : npx wrangler secret put APP_SECRET
-#   APP_SECRET : 64 caractères aléatoires, sert à signer les formulaires
+#   APP_SECRET     : 64 caractères aléatoires, sert à signer les formulaires
+#   RESEND_API_KEY : clé de l'API Resend, pour envoyer les e-mails (facultatif)

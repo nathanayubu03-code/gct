@@ -51,6 +51,9 @@ async function hmac(secret, message) {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** Signature HMAC-SHA256 en hexadécimal (liens de confirmation, jetons). */
+export const sign = (secret, message) => hmac(secret, message);
+
 /** Comparaison en temps constant. */
 function safeEqual(a, b) {
   if (a.length !== b.length) return false;

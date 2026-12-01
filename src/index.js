@@ -12,9 +12,13 @@ import { aboutPage, sectorsPage } from './pages/about.js';
 import { servicesPage, serviceDetailPage } from './pages/services.js';
 import { corridorsPage, trackingPage } from './pages/corridors.js';
 import { newsPage, postPage, eventsPage, eventPage, eventIcs } from './pages/news.js';
-import { departuresPage, galleryPage, careersPage, jobPage } from './pages/ops.js';
+import { departuresPage, galleryPage, careersPage, jobPage, applicationSubmit } from './pages/ops.js';
 import { faqPage, legalPage, contentPage, toolsPage } from './pages/info.js';
-import { contactPage, quotePage, sitemapXml } from './pages/contact.js';
+import { contactPage, contactSubmit, sitemapXml } from './pages/contact.js';
+import { quotePage, quoteSubmit, quoteThanks } from './pages/quote.js';
+
+/** Même adresse : affichage en GET, traitement du formulaire en POST. */
+const form = (show, submit) => (c, ...args) => (c.request.method === 'POST' ? submit(c, ...args) : show(c, ...args));
 
 /** Routes fixes : chemin → fonction. */
 const ROUTES = {
@@ -24,15 +28,16 @@ const ROUTES = {
   '/secteurs': sectorsPage,
   '/corridors': corridorsPage,
   '/suivi': trackingPage,
-  '/devis': quotePage,
+  '/devis': form(quotePage, quoteSubmit),
+  '/devis/merci': quoteThanks,
   '/outils': toolsPage,
   '/actualites': newsPage,
   '/evenements': eventsPage,
   '/departs': departuresPage,
   '/galerie': galleryPage,
-  '/carrieres': careersPage,
+  '/carrieres': form(careersPage, applicationSubmit),
   '/faq': faqPage,
-  '/contact': contactPage,
+  '/contact': form(contactPage, contactSubmit),
   '/mentions-legales': legalPage,
   '/confidentialite': (c) => contentPage(c, 'confidentialite'),
   '/conditions-generales': (c) => contentPage(c, 'conditions-generales'),
@@ -48,10 +53,16 @@ const PATTERNS = [
   [new RegExp(`^/actualites/${SLUG}$`), postPage],
   [new RegExp(`^/evenements/${SLUG}\\.ics$`), eventIcs],
   [new RegExp(`^/evenements/${SLUG}$`), eventPage],
-  [new RegExp(`^/carrieres/${SLUG}$`), jobPage],
+  [new RegExp(`^/carrieres/${SLUG}$`), form(jobPage, applicationSubmit)],
 ];
 
+/** Adresses qui acceptent un envoi de formulaire (POST). */
+const POST_OK = /^\/(devis|contact|carrieres(\/[a-z0-9-]+)?|newsletter)$/;
+
 async function route(c) {
+  if (c.request.method === 'POST' && !POST_OK.test(c.url.pathname)) {
+    return new Response('Méthode non autorisée', { status: 405, headers: { Allow: 'GET, HEAD' } });
+  }
   const exact = ROUTES[c.url.pathname];
   if (exact) return exact(c);
   for (const [re, fn] of PATTERNS) {
@@ -64,7 +75,7 @@ async function route(c) {
 /** Adresses de l'ancienne version PHP redirigées vers les nouvelles. */
 const LEGACY = { '/index.php': '/' };
 
-async function handle(request, env) {
+async function handle(request, env, ctx) {
   const url = new URL(request.url);
 
   // HTTPS obligatoire (Cloudflare le fait aussi avec « Always Use HTTPS »)
@@ -90,6 +101,7 @@ async function handle(request, env) {
   }
 
   const c = await createContext(request, env);
+  c.ctx = ctx;
 
   // Mode maintenance (l'admin, à l'étape 4, pourra continuer à voir le site)
   let status = 200;
@@ -107,6 +119,7 @@ async function handle(request, env) {
   if (out instanceof Response) return out;
   // Une page qui renvoie la page 404 (slug inconnu) doit répondre avec le code 404
   if (out?.notFound) status = 404;
+  if (out?.status) status = out.status;
 
   const headers = new Headers({
     'Content-Type': 'text/html; charset=utf-8',

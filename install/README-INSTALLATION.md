@@ -66,6 +66,29 @@ Le site signe ses formulaires avec une clé secrète. Sans elle, il affiche « C
 3. Le certificat HTTPS est créé automatiquement en quelques minutes.
 4. Dans `wrangler.toml`, mettez `SITE_URL = "https://www.votredomaine.com"` : cette adresse sert pour le partage WhatsApp et Facebook et pour le référencement. Enregistrez (« Commit ») sur GitHub, le site se met à jour tout seul.
 
+## Étape 7 (facultative) : activer les pièces jointes et les CV
+
+Sans cette étape, le site fonctionne : le champ « pièce jointe » du devis est masqué et les candidatures se font par e-mail.
+
+1. Menu de gauche : **R2 Object Storage**. Cloudflare demande d'enregistrer une carte bancaire pour activer R2, même si l'usage reste gratuit jusqu'à 10 Go.
+2. **Create bucket**, nom : `gct-fichiers`. Laissez-le **privé** (ne pas activer l'accès public).
+3. Sur GitHub, dans `wrangler.toml`, retirez les `#` devant les trois lignes `[[r2_buckets]]`, `binding = "FILES"` et `bucket_name = "gct-fichiers"`, puis « Commit changes ».
+
+Les fichiers reçoivent un nom aléatoire et ne sont jamais accessibles depuis le site public : seul l'espace d'administration pourra les télécharger.
+
+## Étape 8 (facultative) : activer les e-mails
+
+Sans cette étape, aucune demande n'est perdue : tout est enregistré dans la base et visible dans l'admin, et le client repart avec son numéro de demande et un bouton WhatsApp. Avec elle, l'entreprise reçoit un e-mail à chaque demande, et le client reçoit un accusé de réception.
+
+1. Créez un compte gratuit sur resend.com (3 000 e-mails par mois).
+2. Dans Resend, **Domains > Add domain** : entrez votre nom de domaine. Resend affiche des enregistrements DNS. Ajoutez-les dans Cloudflare, onglet **DNS** de votre domaine. La vérification prend quelques minutes.
+3. Dans Resend, **API Keys > Create API key** (permission « Sending access »). Copiez la clé.
+4. Dans Cloudflare, ouvrez le Worker, **Settings > Variables and Secrets > Add** : type **Secret**, nom `RESEND_API_KEY`, collez la clé.
+5. Dans `wrangler.toml`, remplissez `MAIL_FROM`, par exemple `MAIL_FROM = "GLOBAL CARGO TRANSPORT <devis@votredomaine.com>"`, puis « Commit changes ».
+6. Les notifications arrivent à l'adresse du paramètre `mail_to` (par défaut globalcargotransport@gmail.com).
+
+Pour vérifier : envoyez une demande de devis avec votre propre adresse e-mail. Vous devez recevoir l'accusé de réception, et l'adresse de l'entreprise la notification. Si rien n'arrive, regardez **Workers > global-cargo-transport > Logs** : un refus de Resend y est noté.
+
 ## Mettre le site en pause
 
 Dans **D1 > gct-db > Console**, exécutez :
@@ -90,7 +113,7 @@ Le site utilise `public/assets/img/logo.svg`, une reproduction vectorielle anim�
 ## Limites à connaître
 
 - **Calcul :** l'offre gratuite limite le temps de calcul à 10 ms par requête. Les pages publiques restent en dessous. Si l'erreur 1102 apparaît (connexion à l'admin, par exemple), passez au plan **Workers Paid** à 5 USD par mois.
-- **E-mails :** Cloudflare peut envoyer les notifications internes à l'adresse de l'entreprise une fois **Email Routing** activé sur le domaine. Les accusés de réception envoyés aux clients passeront par un service externe (Resend, gratuit jusqu'à 3 000 e-mails par mois). Ce point sera traité à l'étape 3.
+- **Limites anti-abus :** par adresse IP et par heure, 5 demandes de devis, 5 messages de contact et 3 candidatures, plus un plafond de tentatives. Un client bloqué par erreur peut toujours appeler ou écrire sur WhatsApp.
 
 ## Travailler sur le site en local (développeurs)
 
