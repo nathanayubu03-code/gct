@@ -1,0 +1,44 @@
+# =====================================================================
+# GLOBAL CARGO TRANSPORT : configuration Cloudflare Workers
+# Guide pas à pas : install/README-INSTALLATION.md
+# =====================================================================
+name = "global-cargo-transport"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Fichiers statiques (CSS, JS, images) servis directement par Cloudflare.
+# Toute adresse qui ne correspond pas à un fichier passe au code du site.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "none"
+
+# Base de données D1. Après « wrangler d1 create gct-db », remplacez
+# database_id par l'identifiant affiché (ou laissez Cloudflare le créer
+# automatiquement au premier déploiement depuis GitHub).
+[[d1_databases]]
+binding = "DB"
+database_name = "gct-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Identifiant de version : sert à forcer la mise à jour du cache CSS/JS à chaque déploiement
+[version_metadata]
+binding = "CF_VERSION_METADATA"
+
+# Le CSS critique est intégré dans chaque page : on l'importe comme texte
+[[rules]]
+type = "Text"
+globs = ["**/*.css"]
+fallthrough = true
+
+[vars]
+# Adresse publique du site sans barre finale, ex. "https://www.globalcargotransport.com".
+# Vide : le site utilise l adresse de la requête (pratique avant d avoir un domaine).
+SITE_URL = ""
+APP_ENV = "production"
+
+# Secret à définir dans le tableau de bord (Settings > Variables and Secrets)
+# ou avec : npx wrangler secret put APP_SECRET
+#   APP_SECRET : 64 caractères aléatoires, sert à signer les formulaires

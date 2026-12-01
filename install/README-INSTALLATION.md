@@ -1,37 +1,101 @@
-# Installation de GLOBAL CARGO TRANSPORT (version étape 1)
+# Mettre le site en ligne sur Cloudflare
 
-Ce guide sera complété à l'étape 7. Il couvre déjà ce qu'il faut pour mettre en ligne le site public.
+Le site tourne entièrement chez Cloudflare :
 
-## Architecture retenue
+- **Cloudflare Workers** exécute le code (dossier `src/`) ;
+- **Cloudflare D1** contient la base de données (dossier `migrations/`) ;
+- les images, le CSS et le JavaScript (dossier `public/`) sont servis par le réseau Cloudflare.
 
-Le site tourne en PHP 8.2 + MySQL/MariaDB sur un hébergement mutualisé cPanel. Cloudflare se place devant (DNS, HTTPS, cache, protection). Cloudflare Pages ou Workers ne peuvent pas exécuter ce code PHP : le domaine doit pointer vers l'hébergement cPanel, avec le nuage orange activé dans Cloudflare.
+Pas de serveur à louer. L'offre gratuite suffit pour démarrer : 100 000 visites de pages par jour et 5 Go de base de données.
 
-## 1. Base de données
+Tout se fait depuis le navigateur, sans terminal. Comptez 20 minutes.
 
-1. cPanel > Bases de données MySQL : créez une base (ex. `compte_gct`) et un utilisateur avec un mot de passe solide, puis donnez-lui tous les privilèges sur la base.
-2. cPanel > phpMyAdmin : sélectionnez la base, onglet Importer, importez `install/install.sql`, puis `install/seed.sql`.
+---
 
-## 2. Fichiers
+## Étape 1 : créer le compte Cloudflare
 
-1. Envoyez tout le contenu du dépôt dans `public_html` (Gestionnaire de fichiers ou FTP).
-2. Copiez `includes/config.example.php` en `gct-config.php` **à côté** de `public_html` (hors racine web). Si l'hébergeur ne le permet pas, copiez-le en `includes/config.php` : le dossier `includes` est bloqué par `.htaccess`.
-3. Remplissez la configuration : identifiants de base, `SITE_URL`, `APP_SECRET` (64 caractères aléatoires).
-4. Vérifiez que le dossier `uploads` est inscriptible (droits 755).
+1. Allez sur dash.cloudflare.com et créez un compte gratuit avec l'adresse e-mail de l'entreprise.
+2. Confirmez l'adresse e-mail (lien reçu par e-mail).
 
-## 3. Cloudflare
+## Étape 2 : créer la base de données
 
-1. Ajoutez le domaine dans Cloudflare et remplacez les serveurs de noms chez le registraire.
-2. Enregistrement DNS `A` (ou `CNAME` pour `www`) vers l'IP de l'hébergement, nuage orange activé.
-3. SSL/TLS > Overview : **Full (strict)**. Activez d'abord le certificat AutoSSL dans cPanel. N'utilisez pas « Flexible ».
-4. SSL/TLS > Edge Certificates : activez « Always Use HTTPS ».
-5. Speed > Optimization : **désactivez Rocket Loader** (il casse les scripts protégés par la CSP). Laissez Brotli activé.
-6. Laissez `TRUST_CLOUDFLARE` à `true` dans la configuration : le site lit alors l'IP réelle des visiteurs dans `CF-Connecting-IP`, uniquement quand la requête vient d'une adresse Cloudflare. Sans ça, le blocage des tentatives de connexion bloquerait tous les visiteurs à la fois.
+1. Dans le menu de gauche : **Storage & Databases > D1 SQL Database**.
+2. Cliquez **Create Database**.
+3. Nom : `gct-db` (exactement ce nom). Emplacement : laissez le choix automatique, ou choisissez Europe.
+4. Cliquez **Create**.
+5. Sur la page de la base, copiez le **Database ID**, de la forme `a1b2c3d4-...`.
+6. Collez cet identifiant dans le fichier `wrangler.toml`, à la ligne `database_id = "..."`, à la place des zéros. Vous pouvez le faire directement sur GitHub : ouvrez le fichier, cliquez sur le crayon « Edit », modifiez, puis « Commit changes ».
 
-## 4. Logo officiel
+Cet identifiant n'est pas un secret : il ne donne accès à rien sans votre compte Cloudflare.
 
-Le site utilise par défaut `assets/img/logo.svg`, une reproduction vectorielle animée du logo (aigle sur le globe). Pour utiliser le fichier original :
+## Étape 3 : relier le dépôt GitHub
 
-1. Déposez le fichier en PNG ou WebP avec fond transparent, au moins 800 px de large, dans `assets/img/` (ex. `logo-officiel.png`).
-2. Dans la table `settings`, mettez `logo_path` à `assets/img/logo-officiel.png` (à l'étape 5, ce réglage se fera depuis Admin > Paramètres > Logo).
+1. Menu de gauche : **Compute (Workers) > Workers & Pages**, puis **Create**.
+2. Choisissez **Import a repository**, puis connectez votre compte GitHub et autorisez l'accès au dépôt `gct`.
+3. Sélectionnez le dépôt `gct`.
+4. Réglages du projet :
+   - **Project name** : `global-cargo-transport`
+   - **Build command** : laissez vide
+   - **Deploy command** : `npx wrangler d1 migrations apply gct-db --remote && npx wrangler deploy`
+   - **Production branch** : la branche qui contient le site (aujourd'hui `claude/gallant-pascal-mr0bee`, plus tard `main`)
+5. Cliquez **Create and deploy**.
 
-Les animations du hero (apparition, flottement, halo) s'appliquent aussi au fichier original. La rotation du globe et le battement des ailes n'existent que sur la version SVG.
+Le premier déploiement crée les tables et y place les données de départ. Il prend une à deux minutes. Ensuite, chaque modification envoyée sur GitHub met le site à jour automatiquement.
+
+Si le déploiement échoue avec un message d'autorisation sur D1, ouvrez **Settings > Builds > API token** et donnez au jeton la permission **D1 : Edit**, puis relancez le déploiement.
+
+## Étape 4 : ajouter la clé secrète
+
+Le site signe ses formulaires avec une clé secrète. Sans elle, il affiche « Configuration incomplète ».
+
+1. Ouvrez le Worker `global-cargo-transport`, onglet **Settings > Variables and Secrets**.
+2. Cliquez **Add**. Type : **Secret**. Nom : `APP_SECRET`.
+3. Valeur : 64 caractères aléatoires (lettres et chiffres). Utilisez un générateur de mots de passe, avec la longueur réglée sur 64.
+4. Cliquez **Deploy**. Ne changez plus cette clé ensuite : les formulaires ouverts au moment du changement seraient refusés.
+
+## Étape 5 : vérifier
+
+1. Sur la page du Worker, cliquez sur l'adresse `...workers.dev` affichée en haut.
+2. La page d'accueil doit s'afficher avec le logo animé, les départs et les actualités de démonstration.
+3. Inscrivez une adresse e-mail à la lettre d'information en bas de page : le message « Merci, votre inscription est enregistrée » doit apparaître.
+
+## Étape 6 : brancher le nom de domaine
+
+1. Si vous n'avez pas encore de domaine, achetez-le dans **Domain Registration > Register Domains**. Cloudflare vend au prix coûtant, autour de 10 USD par an pour un `.com`. Pour un `.cd`, passez par un registraire congolais, puis ajoutez le domaine à Cloudflare avec **Add a domain**.
+2. Ouvrez le Worker, onglet **Settings > Domains & Routes > Add > Custom domain**, puis entrez `www.votredomaine.com`. Recommencez avec `votredomaine.com`.
+3. Le certificat HTTPS est créé automatiquement en quelques minutes.
+4. Dans `wrangler.toml`, mettez `SITE_URL = "https://www.votredomaine.com"` : cette adresse sert pour le partage WhatsApp et Facebook et pour le référencement. Enregistrez (« Commit ») sur GitHub, le site se met à jour tout seul.
+
+## Mettre le site en pause
+
+Dans **D1 > gct-db > Console**, exécutez :
+
+```sql
+UPDATE settings SET svalue = '1' WHERE skey = 'maintenance_mode';
+```
+
+Tous les visiteurs voient une page « Site en maintenance » avec le téléphone et WhatsApp. Pour rouvrir le site, remettez `'0'`. Les paramètres sont gardés en mémoire jusqu'à une minute.
+
+## Sauvegardes
+
+D1 garde automatiquement 30 jours d'historique (Time Travel) : on peut revenir à l'état de n'importe quelle minute du dernier mois. L'export manuel depuis l'admin arrivera à l'étape 5.
+
+## Logo officiel
+
+Le site utilise `public/assets/img/logo.svg`, une reproduction vectorielle animée du logo. Pour utiliser le fichier original :
+
+1. Déposez-le sur GitHub dans `public/assets/img/` (PNG ou WebP, fond transparent, au moins 800 px de large).
+2. Dans la console D1, exécutez : `UPDATE settings SET svalue = 'assets/img/logo-officiel.png' WHERE skey = 'logo_path';` (en adaptant le nom du fichier).
+
+## Limites à connaître
+
+- **Calcul :** l'offre gratuite limite le temps de calcul à 10 ms par requête. Les pages publiques restent en dessous. Si l'erreur 1102 apparaît (connexion à l'admin, par exemple), passez au plan **Workers Paid** à 5 USD par mois.
+- **E-mails :** Cloudflare peut envoyer les notifications internes à l'adresse de l'entreprise une fois **Email Routing** activé sur le domaine. Les accusés de réception envoyés aux clients passeront par un service externe (Resend, gratuit jusqu'à 3 000 e-mails par mois). Ce point sera traité à l'étape 3.
+
+## Travailler sur le site en local (développeurs)
+
+```bash
+npm install
+cp .dev.vars.example .dev.vars   # puis mettre une clé APP_SECRET de 64 caractères
+npm run dev                      # http://127.0.0.1:8787
+```

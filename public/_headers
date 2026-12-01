@@ -1,0 +1,14 @@
+# En-têtes des fichiers statiques (les pages HTML reçoivent les leurs depuis le code)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# CSS et JS : l'adresse change à chaque déploiement (?v=...), on peut les garder un an
+/assets/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Images : un jour, puis revalidation en arrière-plan
+/assets/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

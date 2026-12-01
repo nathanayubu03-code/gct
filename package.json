@@ -1,0 +1,14 @@
+{
+  "name": "global-cargo-transport",
+  "private": true,
+  "description": "Site et espace d'administration de GLOBAL CARGO TRANSPORT SARL, sur Cloudflare Workers + D1",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply gct-db --local && wrangler dev",
+    "deploy": "wrangler d1 migrations apply gct-db --remote && wrangler deploy",
+    "db:reset-local": "rm -rf .wrangler/state && wrangler d1 migrations apply gct-db --local"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
+  }
+}
