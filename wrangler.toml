@@ -19,8 +19,8 @@ not_found_handling = "none"
 # automatiquement au premier déploiement depuis GitHub).
 [[d1_databases]]
 binding = "DB"
-database_name = "93c0eda9-fc22-40e6-b9c4-061fee068019"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_name = "gct-db"
+database_id = "93c0eda9-fc22-40e6-b9c4-061fee068019"
 migrations_dir = "migrations"
 
 # Stockage des fichiers envoyés (pièces jointes de devis, CV) : bucket R2 PRIVÉ.
