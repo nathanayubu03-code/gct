@@ -51,7 +51,7 @@ Si l'événement est annulé, choisissez le statut **Annulé** plutôt que de le
 
 Deux façons :
 
-- depuis une demande de devis acceptée : bouton **Convertir en expédition** (les informations sont reprises automatiquement) ;
+- depuis une demande de proforma acceptée : bouton **Convertir en expédition** (les informations sont reprises automatiquement) ;
 - directement : menu **Expéditions**, puis **Ajouter une expédition**.
 
 Remplissez le client, le **téléphone** (indispensable pour prévenir le client par WhatsApp), l'origine, la destination, la marchandise et la date de livraison estimée. À l'enregistrement, le site attribue un **numéro de suivi** du type `GCT-2026-000123` et crée la première étape « Enregistrée ».
@@ -73,12 +73,12 @@ Une étape saisie par erreur se supprime avec la croix à droite. Les documents 
 
 Une expédition apparaît **en retard** quand sa date de livraison estimée est dépassée sans être livrée, ou quand elle a une étape « Incident ». Le tableau de bord les compte, et le filtre « Retard » de la liste les affiche.
 
-## 4. Traiter une demande de devis
+## 4. Traiter une demande de proforma
 
-1. Le tableau de bord affiche le nombre de **nouvelles demandes**. Menu **Demandes de devis**.
+1. Le tableau de bord affiche le nombre de **nouvelles demandes**. Menu **Demandes de proforma**.
 2. Ouvrez la demande (référence `DEV-2026-0001`). Vous voyez le client, le trajet, la marchandise, le poids taxable calculé, les services demandés et la pièce jointe éventuelle (bouton de téléchargement).
 3. Regardez **Réponse souhaitée** : le client a choisi WhatsApp, appel ou e-mail. Répondez par ce moyen avec les boutons **Répondre par WhatsApp**, **Répondre par e-mail** ou **Appeler** : le message est déjà commencé.
-4. Dans **Traitement**, changez le **statut** (En étude, puis Devis envoyé…) et choisissez qui **suit** le dossier.
+4. Dans **Traitement**, changez le **statut** (En étude, puis Proforma envoyée…) et choisissez qui **suit** le dossier.
 5. Ajoutez une **note interne** à chaque échange (« Rappelé le 3/12, attend le prix pour 2 camions »). Le client ne la voit jamais.
 6. Si le client accepte : **Convertir en expédition**.
 7. L'**historique** garde la trace de chaque changement, avec le nom de la personne.
@@ -94,7 +94,7 @@ Le bouton **Exporter en CSV** produit un fichier lisible dans Excel, avec les fi
 | Messages | Messages du formulaire de contact. Ouvrir un message le marque comme lu. |
 | Départs programmés | Convois, traversées et groupages affichés sur le site. **Dupliquer** crée le départ suivant d'un départ récurrent (non publié tant que vous ne l'avez pas vérifié). |
 | Corridors | Axes affichés sur la carte, délais, postes frontaliers, points du tracé. |
-| Grille tarifaire | Tarifs indicatifs. L'estimation n'apparaît dans le formulaire de devis que si vous l'activez dans **Réglages de l'estimation**. |
+| Grille tarifaire | Tarifs indicatifs. L'estimation n'apparaît dans le formulaire de proforma que si vous l'activez dans **Réglages de l'estimation**. |
 | Bandeau d'alerte | Message en haut de toutes les pages (fermeture de frontière, nouveau départ), avec dates de début et de fin. |
 | Services | Textes des services. **Désactivez** un service plutôt que de le supprimer. |
 | Pages et contenus | À propos, mot du gérant, chiffres clés, flotte, équipe, secteurs, FAQ, glossaire, textes juridiques. |

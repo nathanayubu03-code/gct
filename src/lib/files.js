@@ -1,5 +1,5 @@
 /**
- * Fichiers envoyés par les visiteurs (pièce jointe de devis, CV).
+ * Fichiers envoyés par les visiteurs (pièce jointe de proforma, CV).
  * Stockés dans un bucket R2 PRIVÉ : ils ne sont jamais servis publiquement,
  * seul l'admin pourra les télécharger (étape 4).
  */

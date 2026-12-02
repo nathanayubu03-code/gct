@@ -30,8 +30,11 @@ const ROUTES = {
   '/secteurs': sectorsPage,
   '/corridors': corridorsPage,
   '/suivi': trackingPage,
-  '/devis': form(quotePage, quoteSubmit),
-  '/devis/merci': quoteThanks,
+  '/proforma': form(quotePage, quoteSubmit),
+  '/proforma/merci': quoteThanks,
+  // Anciennes adresses : redirigées vers les nouvelles (liens déjà partagés)
+  '/devis': (c) => Response.redirect(c.url.origin + '/proforma' + c.url.search, 301),
+  '/devis/merci': (c) => Response.redirect(c.url.origin + '/proforma/merci' + c.url.search, 301),
   '/outils': toolsPage,
   '/actualites': newsPage,
   '/evenements': eventsPage,
@@ -59,7 +62,7 @@ const PATTERNS = [
 ];
 
 /** Adresses qui acceptent un envoi de formulaire (POST). */
-const POST_OK = /^\/(devis|contact|carrieres(\/[a-z0-9-]+)?|newsletter)$/;
+const POST_OK = /^\/(proforma|contact|carrieres(\/[a-z0-9-]+)?|newsletter)$/;
 
 async function route(c) {
   if (c.request.method === 'POST' && !POST_OK.test(c.url.pathname)) {

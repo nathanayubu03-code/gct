@@ -59,7 +59,7 @@ ${pageHead(t('nav_contact'), t('contact_lead'))}
         ${sent ? html`<div class="notice notice--ok" role="status" tabindex="-1" data-focus>${icon('check')} ${t('contact_sent')}</div>` : ''}
         ${state.formError ? html`<div class="notice notice--error" role="alert">${t(state.formError)}</div>` : ''}
         ${Object.keys(err).length ? html`<div class="notice notice--error" role="alert" tabindex="-1" data-focus>${t('form_has_errors')}</div>` : ''}
-        <p class="muted"><small>${t('contact_form_help')} <a href="/devis">${t('nav_quote')}</a></small></p>
+        <p class="muted"><small>${t('contact_form_help')} <a href="/proforma">${t('nav_quote')}</a></small></p>
         <form action="/contact#formulaire" method="post" class="stack-form" data-validate novalidate>
           ${await formFields(c, 'contact')}
           ${field(c, 'full_name', t('full_name'), v, err, 'type="text" autocomplete="name" maxlength="150" required')}
@@ -136,7 +136,7 @@ export async function sitemapXml(c) {
     all(c.db, "SELECT slug, updated_at FROM events WHERE status = 'publie'"),
     all(c.db, "SELECT slug, updated_at FROM jobs WHERE is_published = 1 AND (deadline IS NULL OR deadline >= date('now','+2 hours'))"),
   ]);
-  const staticPaths = ['/', '/a-propos', '/services', '/corridors', '/suivi', '/devis', '/outils', '/secteurs', '/actualites', '/evenements', '/departs', '/galerie', '/carrieres', '/faq', '/contact', '/mentions-legales', '/confidentialite', '/conditions-generales'];
+  const staticPaths = ['/', '/a-propos', '/services', '/corridors', '/suivi', '/proforma', '/outils', '/secteurs', '/actualites', '/evenements', '/departs', '/galerie', '/carrieres', '/faq', '/contact', '/mentions-legales', '/confidentialite', '/conditions-generales'];
   const entries = [
     ...staticPaths.map((p) => [p, null]),
     ...services.map((r) => ['/services/' + r.slug, r.updated_at]),

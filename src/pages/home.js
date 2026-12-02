@@ -70,7 +70,7 @@ export async function homePage(c) {
         <p class="hero__slogan">${setting('slogan')}</p>
         <p class="hero__lead">${t('hero_lead')}</p>
         <div class="hero__actions">
-          <a class="btn btn--light" href="/devis">${icon('truck')}${t('hero_cta_quote')}</a>
+          <a class="btn btn--light" href="/proforma">${icon('truck')}${t('hero_cta_quote')}</a>
           <a class="btn btn--ghost-light" href="/services">${t('hero_cta_services')}</a>
         </div>
       </div>
@@ -108,7 +108,7 @@ export async function homePage(c) {
     </div>
     <div class="tabs__panel" role="tabpanel" id="panel-quote" aria-labelledby="tab-quote" hidden>
       <h2 class="quickbox__title sr-only">${t('tab_quote')}</h2>
-      <form class="inline-form inline-form--quote" action="/devis" method="get">
+      <form class="inline-form inline-form--quote" action="/proforma" method="get">
         <div class="field">
           <label for="qq-mode">${t('quote_mode')}</label>
           <select class="select" id="qq-mode" name="mode">
@@ -188,7 +188,7 @@ ${figures.length ? html`
   </div>
 </section>
 
-<!-- 7. Partout en RDC : carte du pays et trajets depuis Goma -->
+<!-- 7. Partout en RDC : carte du pays et réseau national -->
 <section class="section section--rdc" aria-labelledby="rdc-title">
   <div class="wrap home-rdc">
     <div class="reveal" data-reveal>
@@ -201,7 +201,7 @@ ${figures.length ? html`
         <li>${icon('plane')}<span><strong>${t('rdc_point_air')}</strong><br><small>${t('rdc_point_air_text')}</small></span></li>
       </ul>
       <div class="btn-row">
-        <a class="btn btn--primary" href="/devis">${t('hero_cta_quote')}${icon('arrow-right')}</a>
+        <a class="btn btn--primary" href="/proforma">${t('hero_cta_quote')}${icon('arrow-right')}</a>
         <a class="btn btn--ghost" href="/corridors">${t('rdc_import_routes')}</a>
       </div>
     </div>
@@ -246,7 +246,7 @@ ${sectors.length ? html`
         </div>
         <span class="badge badge--${capClass[d.capacity_status]}">${t('capacity_' + d.capacity_status)}</span>
         ${d.cutoff_at ? html`<p class="departure__meta">${t('departure_cutoff')} ${c.formatDate(d.cutoff_at, true)}</p>` : ''}
-        ${d.capacity_status !== 'complet' ? html`<a class="btn btn--primary btn--sm" href="/devis?${book.toString()}">${t('book_place')}</a>` : ''}
+        ${d.capacity_status !== 'complet' ? html`<a class="btn btn--primary btn--sm" href="/proforma?${book.toString()}">${t('book_place')}</a>` : ''}
       </li>`;
       })}
     </ul>` : html`<p class="notice">${t('departures_none')}</p>`}
@@ -342,7 +342,7 @@ ${partners.length ? html`
       <h2 id="cta-title">${t('final_cta_title')}</h2>
       <p>${t('final_cta_text')}</p>
       <div class="cta-final__actions">
-        <a class="btn btn--light" href="/devis">${t('nav_quote')}</a>
+        <a class="btn btn--light" href="/proforma">${t('nav_quote')}</a>
         <a class="btn btn--ghost-light" href="${telHref(setting('phone_1'))}">${icon('phone')}${t('call')} ${phoneDisplay(setting('phone_1'))}</a>
         <a class="btn btn--wa" href="${waLink(c, t('whatsapp_default_msg'))}" rel="noopener" target="_blank">${icon('whatsapp')}WhatsApp</a>
       </div>

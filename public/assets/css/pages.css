@@ -339,11 +339,12 @@ h1 .icon, h2 .icon, h3 .icon { display: inline-block; vertical-align: -.15em; }
 .rdc-mover { fill: #fff; stroke: #E8890C; stroke-width: 4; }
 .js .rdc-map:not(.is-in) .rdc-mover { opacity: 0; }
 .rdc-city__dot { fill: #fff; stroke: var(--blue-deep); stroke-width: 4; }
-.rdc-city--hub .rdc-city__dot { fill: #E8890C; stroke: #fff; stroke-width: 4; }
+.rdc-city--hub .rdc-city__dot { fill: var(--blue); stroke: #fff; stroke-width: 4; }
+.rdc-city--hub text { font-size: 23px; }
 .rdc-city__pulse { fill: none; stroke: #E8890C; stroke-width: 4; transform-box: fill-box; transform-origin: center; animation: rdc-pulse 2.2s ease-out infinite; }
 @keyframes rdc-pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.8); opacity: 0; } }
 .rdc-city text { font: 700 21px var(--font); fill: #0F2233; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
-.rdc-city--hub text { font-size: 27px; fill: var(--blue-deep); }
+
 .rdc-map__caption { margin-top: 14px; font-size: .9rem; color: var(--muted); }
 .rdc-map__caption strong { display: flex; align-items: center; gap: 6px; color: var(--text); margin-bottom: 4px; }
 .rdc-map__list { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
@@ -353,3 +354,15 @@ h1 .icon, h2 .icon, h3 .icon { display: inline-block; vertical-align: -.15em; }
   .rdc-mover { display: none; }
   .rdc-city__pulse { animation: none; }
 }
+
+/* Demande de proforma : choix rapide / détaillée */
+.request-choice__title { margin: 0 0 12px; }
+.request-choice { display: grid; gap: 12px; margin-bottom: 24px; }
+@media (min-width: 640px) { .request-choice { grid-template-columns: 1fr 1fr; } }
+.request-choice a { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 2px solid var(--line); border-radius: var(--radius-lg); background: #fff; color: var(--ink, #10243E); text-decoration: none; min-height: 56px; }
+.request-choice a .icon { width: 28px; height: 28px; flex: none; color: var(--blue); margin-top: 2px; }
+.request-choice a span { display: grid; gap: 4px; }
+.request-choice a small { color: var(--muted); font-size: .9rem; line-height: 1.4; }
+.request-choice a:hover { border-color: var(--sky); }
+.request-choice a[aria-current="page"] { border-color: var(--blue); background: var(--ice); box-shadow: inset 0 0 0 1px var(--blue); }
+.quick-form textarea { min-height: 160px; }

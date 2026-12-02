@@ -12,6 +12,10 @@ import { MODE_OPTIONS } from './resources.js';
 import { csrfInput, redirectTo, flashFrom, pageTitle, deleteButton, pager, filterBar, table, badge, pageNumber, csvResponse } from './ui.js';
 
 const modeName = (m) => (MODE_OPTIONS.find(([k]) => k === m) || [m, m])[1];
+/** « Kinshasa (RDC) → Kisangani », sans parenthèses vides ni départ manquant. */
+const place = (city, country) => (city ? `${city}${country ? ` (${country})` : ''}` : 'Départ à préciser');
+const route = (q) => `${place(q.origin_city, q.origin_country)} → ${place(q.dest_city, q.dest_country)}`;
+const modesText = (q) => (q.modes ? q.modes.split(',').filter(Boolean).map(modeName).join(', ') : 'À préciser');
 const forbidden = () => new Response('Jeton de sécurité invalide. Rechargez la page.', { status: 403 });
 const wa = (phone, text) => `https://wa.me/${String(phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 const dl = (label, valueHtml) => (valueHtml === null || valueHtml === undefined || valueHtml === '' ? '' : html`<div><dt>${label}</dt><dd>${valueHtml}</dd></div>`);
@@ -33,7 +37,7 @@ async function sendPrivateFile(c, key, filename, mime) {
 // =====================================================================
 // Demandes de devis
 // =====================================================================
-export const QUOTE_STATUS = [['nouveau', 'Nouveau'], ['en_etude', 'En étude'], ['devis_envoye', 'Devis envoyé'], ['accepte', 'Accepté'], ['refuse', 'Refusé'], ['archive', 'Archivé']];
+export const QUOTE_STATUS = [['nouveau', 'Nouveau'], ['en_etude', 'En étude'], ['devis_envoye', 'Proforma envoyée'], ['accepte', 'Accepté'], ['refuse', 'Refusé'], ['archive', 'Archivé']];
 const statusName = (s) => Object.fromEntries(QUOTE_STATUS)[s] || s;
 
 /** Filtres de la liste des devis. Toutes les colonnes sont préfixées par l'alias « q. ». */
@@ -63,7 +67,7 @@ export async function quotesModule(c, rest) {
     await logActivity(c, 'export', 'quote_files', f.id, `Téléchargement de la pièce jointe ${f.original_name}`);
     return sendPrivateFile(c, f.stored_name, f.original_name, f.mime);
   }
-  m = /^(DEV-\d{4}-\d{4,})(?:\/([a-z-]+))?$/.exec(rest);
+  m = /^((?:DEV|PRO)-\d{4}-\d{4,})(?:\/([a-z-]+))?$/.exec(rest);
   if (!m) return null;
   const quote = await one(c.db, 'SELECT * FROM quotes WHERE reference = ?', m[1]);
   if (!quote) return null;
@@ -83,8 +87,8 @@ async function quotesList(c) {
     all(c.db, `SELECT q.*, u.full_name AS assignee FROM quotes q LEFT JOIN users u ON u.id = q.assigned_to ${w} ORDER BY q.id DESC LIMIT ? OFFSET ?`, ...params, per, (page - 1) * per),
   ]);
   const exportUrl = '/admin/devis/export.csv' + c.url.search;
-  return adminLayout(c, { title: 'Demandes de devis', module: 'devis', flash: flashFrom(c) }, html`
-  ${pageTitle('Demandes de devis', html`<a class="btn btn--ghost" href="${exportUrl}">${icon('download')}Exporter en CSV</a>`)}
+  return adminLayout(c, { title: 'Demandes de proforma', module: 'devis', flash: flashFrom(c) }, html`
+  ${pageTitle('Demandes de proforma', html`<a class="btn btn--ghost" href="${exportUrl}">${icon('download')}Exporter en CSV</a>`)}
   ${filterBar(c, { search: true, filters: [
     { name: 'statut', label: 'Statut', options: QUOTE_STATUS },
     { name: 'mode', label: 'Mode', options: MODE_OPTIONS.slice(0, 5) },
@@ -93,8 +97,8 @@ async function quotesList(c) {
   ${table(['Référence', 'Client', 'Trajet', 'Mode', 'Reçue le', 'Statut', 'Suivi par'], rows.map((r) => [
     html`<a href="/admin/devis/${r.reference}"><strong>${r.reference}</strong></a>`,
     html`${r.contact_name}${r.organization ? html`<br><small class="muted">${r.organization}</small>` : ''}`,
-    `${r.origin_city} → ${r.dest_city}`,
-    r.modes.split(',').map(modeName).join(', '),
+    html`${route(r)}${r.request_type === 'rapide' ? html` ${badge('Rapide', 'programme')}` : ''}`,
+    modesText(r),
     c.formatDate(r.created_at, true),
     badge(statusName(r.status), r.status),
     r.assignee || '—',
@@ -105,9 +109,9 @@ async function quotesList(c) {
 async function quotesCsv(c) {
   const { w, params } = quoteFilters(c);
   const rows = await all(c.db, `SELECT q.* FROM quotes q ${w} ORDER BY q.id DESC LIMIT 5000`, ...params);
-  await logActivity(c, 'export', 'quotes', null, `Export CSV de ${rows.length} demande(s) de devis`);
-  const cols = ['reference', 'created_at', 'status', 'modes', 'origin_city', 'origin_country', 'dest_city', 'dest_country', 'pickup_date', 'goods_nature', 'category', 'packages_count', 'container_type', 'weight_kg', 'volume_m3', 'chargeable_kg', 'declared_value', 'declared_currency', 'incoterm', 'extra_services', 'contact_name', 'organization', 'phone', 'email', 'reply_pref', 'estimate_usd', 'message'];
-  return csvResponse(`devis-${new Date().toISOString().slice(0, 10)}.csv`, cols, rows.map((r) => cols.map((k) => r[k])));
+  await logActivity(c, 'export', 'quotes', null, `Export CSV de ${rows.length} demande(s) de proforma`);
+  const cols = ['reference', 'request_type', 'created_at', 'status', 'modes', 'origin_city', 'origin_country', 'dest_city', 'dest_country', 'pickup_date', 'goods_nature', 'quantity_text', 'category', 'packages_count', 'container_type', 'weight_kg', 'volume_m3', 'chargeable_kg', 'declared_value', 'declared_currency', 'incoterm', 'extra_services', 'contact_name', 'organization', 'phone', 'email', 'reply_pref', 'estimate_usd', 'message'];
+  return csvResponse(`proformas-${new Date().toISOString().slice(0, 10)}.csv`, cols, rows.map((r) => cols.map((k) => r[k])));
 }
 
 async function quoteDetail(c, q) {
@@ -117,15 +121,15 @@ async function quoteDetail(c, q) {
     all(c.db, "SELECT u.id, u.full_name FROM users u JOIN roles r ON r.id = u.role_id WHERE u.is_active = 1 AND r.slug IN ('commercial','super_admin') ORDER BY u.full_name"),
   ]);
   const firstName = q.contact_name.split(' ')[0];
-  const replyText = `Bonjour ${firstName},\n\nMerci pour votre demande de devis ${q.reference} (${q.origin_city} → ${q.dest_city}).\n\n`;
+  const replyText = `Bonjour ${firstName},\n\nMerci pour votre demande de proforma ${q.reference} (${route(q)}).\n\n`;
   const sign = `\n\nCordialement,\n${c._user.full_name}\nGLOBAL CARGO TRANSPORT\n${phoneDisplay(c.setting('phone_1'))}`;
-  const mailto = q.email ? `mailto:${q.email}?subject=${encodeURIComponent('Votre demande de devis ' + q.reference)}&body=${encodeURIComponent(replyText + sign)}` : '';
+  const mailto = q.email ? `mailto:${q.email}?subject=${encodeURIComponent('Votre demande de proforma ' + q.reference)}&body=${encodeURIComponent(replyText + sign)}` : '';
   const extras = { dedouanement: 'Dédouanement', assurance: 'Assurance', entreposage: 'Entreposage', emballage: 'Emballage', livraison: 'Livraison à domicile' };
   const cats = { generale: 'Marchandise générale', perissable: 'Périssable', fragile: 'Fragile', dangereuse: 'Dangereuse', vehicule: 'Véhicule', demenagement: 'Déménagement', conteneur: 'Conteneur complet' };
   const reply = { whatsapp: 'WhatsApp', appel: 'Appel', email: 'E-mail' };
 
   return adminLayout(c, { title: q.reference, module: 'devis', flash: flashFrom(c) }, html`
-  ${pageTitle(html`Demande ${q.reference} ${badge(statusName(q.status), q.status)}`, html`<a class="btn btn--ghost" href="/admin/devis">← Liste</a>`)}
+  ${pageTitle(html`Proforma ${q.reference} ${badge(statusName(q.status), q.status)}${q.request_type === 'rapide' ? html` ${badge('Demande rapide', 'programme')}` : ''}`, html`<a class="btn btn--ghost" href="/admin/devis">← Liste</a>`)}
   <div class="detail-grid">
     <div>
       <section class="panel">
@@ -146,8 +150,9 @@ async function quoteDetail(c, q) {
       <section class="panel">
         <h2>Envoi</h2>
         <dl class="facts facts--2">
-          ${dl('Mode', q.modes.split(',').map(modeName).join(', '))}
-          ${dl('Trajet', `${q.origin_city} (${q.origin_country}) → ${q.dest_city} (${q.dest_country})`)}
+          ${dl('Mode', modesText(q))}
+          ${dl('Trajet', route(q))}
+          ${dl('Quantité indiquée', q.quantity_text)}
           ${dl('Enlèvement souhaité', q.pickup_date ? c.formatDate(q.pickup_date) : '')}
           ${dl('Marchandise', q.goods_nature)}${dl('Catégorie', cats[q.category] || q.category)}
           ${dl('Colis / conteneurs', q.packages_count)}${dl('Conteneur', q.container_type)}
@@ -157,7 +162,7 @@ async function quoteDetail(c, q) {
           ${dl('Services additionnels', (q.extra_services || '').split(',').filter(Boolean).map((x) => extras[x] || x).join(', '))}
           ${dl('Estimation affichée au client', q.estimate_usd ? `${q.estimate_usd} USD (indicative)` : '')}
         </dl>
-        ${q.message ? html`<h3>Message</h3><p class="pre">${q.message}</p>` : ''}
+        ${q.message ? html`<h3>${q.request_type === 'rapide' ? 'Ce que le client veut transporter' : 'Message'}</h3><p class="pre">${q.message}</p>` : ''}
         ${files.length ? html`<h3>Pièces jointes</h3><ul class="file-list">${files.map((f) => html`<li><a href="/admin/devis/fichier/${f.id}">${icon('download')}${f.original_name}</a> <small class="muted">${Math.ceil(f.size_bytes / 1024)} Ko</small></li>`)}</ul>` : ''}
       </section>
     </div>
@@ -182,14 +187,14 @@ async function quoteDetail(c, q) {
         <h2>Expédition</h2>
         ${q.shipment_id
           ? html`<p>Expédition créée : <a href="/admin/expeditions/${q.shipment_id}">ouvrir la fiche</a></p>`
-          : html`<p class="muted">Le client a accepté ? Créez l'expédition : les informations de la demande sont reprises et un numéro de suivi GCT est attribué.</p>
+          : html`<p class="muted">Le client a accepté la proforma ? Créez l'expédition : les informations de la demande sont reprises et un numéro de suivi GCT est attribué.</p>
             <form method="post" action="/admin/devis/${q.reference}/convertir" data-confirm="Créer l'expédition à partir de cette demande ?">${csrfInput(c)}<button class="btn btn--primary" type="submit">${icon('truck')}Convertir en expédition</button></form>`}
       </section>
       <section class="panel">
         <h2>Historique</h2>
         ${history.length ? html`<ul class="mini-list">${history.map((h) => html`<li>${h.change_text}<br><small class="muted">${h.full_name || 'Système'} · ${c.formatDate(h.created_at, true)}</small></li>`)}</ul>` : html`<p class="muted">Aucun changement pour l'instant.</p>`}
       </section>
-      ${c._user.role === 'super_admin' ? html`<div class="danger-zone">${deleteButton(c, `/admin/devis/${q.reference}/supprimer`, 'Supprimer la demande', 'Supprimer définitivement cette demande et ses pièces jointes ?')}</div>` : ''}
+      ${c._user.role === 'super_admin' ? html`<div class="danger-zone">${deleteButton(c, `/admin/devis/${q.reference}/supprimer`, 'Supprimer la demande', 'Supprimer définitivement cette demande de proforma et ses pièces jointes ?')}</div>` : ''}
     </div>
   </div>`);
 }
@@ -229,15 +234,15 @@ async function quoteAction(c, q, action, data) {
   if (action === 'convertir') {
     if (q.shipment_id) return redirectTo(c, `/admin/expeditions/${q.shipment_id}`);
     const tracking = await nextReference(c.db, 'shipment', 'GCT', 6);
-    const mode = q.modes.split(',')[0];
+    const mode = q.modes.split(',').filter(Boolean)[0] || 'road';
     const res = await run(c.db,
       `INSERT INTO shipments (tracking_number, quote_id, client_name, client_contact, client_phone, client_email, mode, origin, destination,
          goods_description, packages_count, weight_kg, volume_m3, current_status, created_by)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'enregistree', ?)`,
       tracking, q.id, q.organization || q.contact_name, q.contact_name, q.phone, q.email, mode,
-      `${q.origin_city} (${q.origin_country})`, `${q.dest_city} (${q.dest_country})`, q.goods_nature, q.packages_count, q.weight_kg, q.volume_m3, c._user.id);
+      place(q.origin_city, q.origin_country), place(q.dest_city, q.dest_country), q.goods_nature, q.packages_count, q.weight_kg, q.volume_m3, c._user.id);
     const sid = res.meta.last_row_id;
-    await run(c.db, "INSERT INTO shipment_events (shipment_id, status, event_at, location, public_comment, created_by) VALUES (?, 'enregistree', strftime('%Y-%m-%d %H:%M:00','now','+2 hours'), ?, 'Expédition enregistrée.', ?)", sid, q.origin_city, c._user.id);
+    await run(c.db, "INSERT INTO shipment_events (shipment_id, status, event_at, location, public_comment, created_by) VALUES (?, 'enregistree', strftime('%Y-%m-%d %H:%M:00','now','+2 hours'), ?, 'Expédition enregistrée.', ?)", sid, q.origin_city || q.dest_city, c._user.id);
     await run(c.db, "UPDATE quotes SET shipment_id = ?, status = 'accepte' WHERE id = ?", sid, q.id);
     await addHistory(c, q, `Converti en expédition ${tracking}`);
     return redirectTo(c, `/admin/expeditions/${sid}?ok=converti`);

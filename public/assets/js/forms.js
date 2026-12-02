@@ -87,7 +87,14 @@
     return ok;
   };
 
-  // Formulaires simples (contact, candidature)
+  // Un champ en erreur est revérifié pendant la saisie : le message disparaît avant
+  // que la personne touche le bouton d'envoi (sinon la page bouge sous son doigt).
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.matches && el.matches('[aria-invalid="true"]')) { checkInput(el); }
+  });
+
+  // Formulaires simples (contact, candidature, demande rapide)
   document.querySelectorAll('form[data-validate]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       if (!checkScope(form)) { e.preventDefault(); return; }

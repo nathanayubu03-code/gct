@@ -5,7 +5,7 @@
  * Configuration (Cloudflare > Worker > Settings > Variables and Secrets) :
  *   RESEND_API_KEY (secret) : clé API Resend
  *   MAIL_FROM (variable)    : expéditeur sur votre domaine vérifié chez Resend,
- *                             ex. « GLOBAL CARGO TRANSPORT <devis@votredomaine.com> »
+ *                             ex. « GLOBAL CARGO TRANSPORT <contact@votredomaine.com> »
  * Sans ces deux réglages, aucun e-mail ne part : les demandes restent
  * enregistrées dans la base et visibles dans l'admin.
  */

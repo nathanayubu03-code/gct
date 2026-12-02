@@ -290,14 +290,14 @@ export async function settingsModule(c, rest) {
 }
 
 // =====================================================================
-// Réglages de la grille tarifaire (estimation affichée dans le devis)
+// Réglages de la grille tarifaire (estimation affichée dans la demande de proforma)
 // =====================================================================
 export function tariffSettingsPanel(c) {
   const s = c.settings;
   return html`<details class="panel" ${c.url.searchParams.get('reglages') ? raw('open') : ''}>
     <summary><strong>${icon('customs')} Réglages de l'estimation</strong> : ${s.tariff_estimate_enabled === '1' ? badge('Estimation affichée sur le site', 'accepte') : badge('Estimation masquée', 'archive')}</summary>
     <form method="post" action="/admin/tarifs/reglages" class="form-grid mt">${csrfInput(c)}
-      <div class="field field--check field--wide"><label class="check"><input type="checkbox" name="tariff_estimate_enabled" value="1" ${s.tariff_estimate_enabled === '1' ? raw('checked') : ''}> Afficher l'estimation indicative dans le formulaire de devis</label>
+      <div class="field field--check field--wide"><label class="check"><input type="checkbox" name="tariff_estimate_enabled" value="1" ${s.tariff_estimate_enabled === '1' ? raw('checked') : ''}> Afficher l'estimation indicative dans le formulaire de proforma détaillée</label>
         <span class="hint">Seuls les trajets présents dans la grille donnent une estimation, toujours accompagnée de « Estimation non contractuelle ». N'activez qu'après avoir confirmé les tarifs.</span></div>
       <div class="field"><label for="t-rate">Taux de change : 1 USD = … CDF</label><input class="input" id="t-rate" name="usd_cdf_rate" type="number" step="any" min="1" value="${s.usd_cdf_rate}"></div>
       <div class="field"><label for="t-air">Diviseur volumétrique aérien (cm³ par kg)</label><input class="input" id="t-air" name="vol_coef_air" type="number" step="1" min="1000" value="${s.vol_coef_air}"></div>

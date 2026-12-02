@@ -41,7 +41,7 @@ Facultatif : une vidéo courte de présentation (lien YouTube), une plaquette co
 
 ## Priorité 4 : commercial et confiance
 
-- **Tarifs indicatifs** par trajet et par mode, pour activer l'estimation dans le formulaire de devis (Grille tarifaire). Les tarifs actuels sont fictifs et l'estimation est désactivée.
+- **Tarifs indicatifs** par trajet et par mode, pour activer l'estimation dans le formulaire de proforma (Grille tarifaire). Les tarifs actuels sont fictifs et l'estimation est désactivée.
 - **Taux de change USD/CDF** à utiliser.
 - **Témoignages réels** de clients, avec leur accord écrit pour publier nom et organisation.
 - **Logos de clients et partenaires**, uniquement avec autorisation écrite de chaque organisation.
@@ -57,5 +57,5 @@ Facultatif : une vidéo courte de présentation (lien YouTube), une plaquette co
 | Compte Cloudflare | Hébergement du site et de la base | Gratuit ; 5 USD par mois recommandés pour l'admin (voir le guide d'installation) |
 | Carte bancaire enregistrée chez Cloudflare | Activer R2 (photos, pièces jointes, CV) | Gratuit jusqu'à 10 Go |
 | Compte Resend | E-mails de notification et accusés de réception | Gratuit jusqu'à 3 000 e-mails par mois |
-| Adresse e-mail sur le domaine (ex. devis@…) | Expéditeur des e-mails automatiques | Selon le fournisseur ; Cloudflare Email Routing peut rediriger gratuitement vers Gmail |
+| Adresse e-mail sur le domaine (ex. contact@…) | Expéditeur des e-mails automatiques | Selon le fournisseur ; Cloudflare Email Routing peut rediriger gratuitement vers Gmail |
 | Liste des utilisateurs de l'admin avec leur rôle | Création des comptes | — |

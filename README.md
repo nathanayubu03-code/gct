@@ -2,15 +2,15 @@
 
 Site du transporteur et transitaire multimodal GLOBAL CARGO TRANSPORT SARL (Goma, Nord-Kivu, RDC), « WE CAN CARRY THE WORLD ».
 
-- **Site public** : présentation, services, corridors, suivi d'expédition, demande de devis, départs programmés, actualités, événements, carrières, outils (calculateurs, Incoterms), en français, anglais et swahili.
-- **Espace d'administration** (`/admin`) : l'équipe gère devis, expéditions, contenus, médias, utilisateurs et paramètres sans toucher au code.
+- **Site public** : présentation, services, corridors, suivi d'expédition, demande de proforma, départs programmés, actualités, événements, carrières, outils (calculateurs, Incoterms), en français, anglais et swahili.
+- **Espace d'administration** (`/admin`) : l'équipe gère les demandes de proforma, expéditions, contenus, médias, utilisateurs et paramètres sans toucher au code.
 
 ## Documentation
 
 | Document | Pour qui |
 |---|---|
 | [install/README-INSTALLATION.md](install/README-INSTALLATION.md) | Mise en ligne sur Cloudflare, pas à pas, sans terminal |
-| [install/GUIDE-ADMIN.md](install/GUIDE-ADMIN.md) | L'équipe : publier une actualité, créer un événement, suivre une expédition, traiter un devis |
+| [install/GUIDE-ADMIN.md](install/GUIDE-ADMIN.md) | L'équipe : publier une actualité, créer un événement, suivre une expédition, traiter une demande de proforma |
 | [install/ELEMENTS-A-FOURNIR.md](install/ELEMENTS-A-FOURNIR.md) | La direction : logo, photos, textes, tarifs et validations à fournir |
 
 ## Architecture

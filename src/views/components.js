@@ -66,7 +66,7 @@ export function ctaBlock(c, devisParams = null) {
       <h2>${c.t('final_cta_title')}</h2>
       <p>${c.t('final_cta_text')}</p>
       <div class="cta-final__actions">
-        <a class="btn btn--light" href="/devis${q}">${c.t('nav_quote')}</a>
+        <a class="btn btn--light" href="/proforma${q}">${c.t('nav_quote')}</a>
         <a class="btn btn--wa" href="${waLink(c, c.t('whatsapp_default_msg'))}" rel="noopener" target="_blank">${icon('whatsapp')}WhatsApp</a>
       </div>
     </div>

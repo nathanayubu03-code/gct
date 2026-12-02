@@ -25,7 +25,7 @@ export async function notFoundPage(c) {
     <ul class="chips notfound-links">
       <li><a class="chip" href="/">${icon('home')}${t('home')}</a></li>
       <li><a class="chip" href="/suivi">${icon('search')}${t('nav_tracking')}</a></li>
-      <li><a class="chip" href="/devis">${icon('calculator')}${t('nav_quote')}</a></li>
+      <li><a class="chip" href="/proforma">${icon('calculator')}${t('nav_quote')}</a></li>
       <li><a class="chip" href="/contact">${icon('phone')}${t('nav_contact')}</a></li>
     </ul>
   </div>

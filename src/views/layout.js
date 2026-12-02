@@ -180,7 +180,7 @@ ${alert ? html`
         </li>` : html`
         <li><a class="nav-link" href="${href}" ${page.nav === key ? raw('aria-current="page"') : ''}>${label}</a></li>`)}
       </ul>
-      <div class="nav-cta"><a class="btn btn--primary" href="/devis">${t('nav_quote')}</a></div>
+      <div class="nav-cta"><a class="btn btn--primary" href="/proforma">${t('nav_quote')}</a></div>
     </nav>
   </div>
 </header>
@@ -212,7 +212,7 @@ ${body}
     <div>
       <h2>${t('quick_links')}</h2>
       <ul class="footer-list">
-        ${[['/a-propos', 'nav_about'], ['/suivi', 'nav_tracking'], ['/devis', 'nav_quote'], ['/departs', 'nav_departures'], ['/outils', 'nav_tools'], ['/actualites', 'nav_news'], ['/carrieres', 'nav_careers'], ['/faq', 'nav_faq']]
+        ${[['/a-propos', 'nav_about'], ['/suivi', 'nav_tracking'], ['/proforma', 'nav_quote'], ['/departs', 'nav_departures'], ['/outils', 'nav_tools'], ['/actualites', 'nav_news'], ['/carrieres', 'nav_careers'], ['/faq', 'nav_faq']]
           .map(([href, k]) => html`<li><a href="${href}">${t(k)}</a></li>`)}
       </ul>
     </div>

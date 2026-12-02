@@ -82,7 +82,7 @@ ${pageHead(tr(s, 'title'), tr(s, 'summary'))}
         <span class="card__icon">${icon(s.icon)}</span>
         <h2 class="h3">${t('ask_quote_for', { service: tr(s, 'title') })}</h2>
         ${leadTime ? html`<p><strong>${t('indicative_lead_time')} :</strong><br>${leadTime}</p>` : ''}
-        <a class="btn btn--primary btn--block" href="/devis${devisMode ? '?mode=' + devisMode : ''}">${t('nav_quote')}</a>
+        <a class="btn btn--primary btn--block" href="/proforma${devisMode ? '?mode=' + devisMode : ''}">${t('nav_quote')}</a>
         <a class="btn btn--ghost btn--block mt-1" href="/contact">${t('nav_contact')}</a>
       </div>
     </aside>

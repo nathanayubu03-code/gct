@@ -8,7 +8,7 @@
 export const MODULES = [
   // [clé, libellé, icône, chemin, rôles (super_admin a toujours accès), groupe]
   ['dashboard', 'Tableau de bord', 'home', '/admin', ['operations', 'commercial', 'editeur'], 'Pilotage'],
-  ['devis', 'Demandes de devis', 'calculator', '/admin/devis', ['commercial'], 'Clients'],
+  ['devis', 'Demandes de proforma', 'calculator', '/admin/devis', ['commercial'], 'Clients'],
   ['messages', 'Messages', 'mail', '/admin/messages', ['commercial'], 'Clients'],
   ['expeditions', 'Expéditions', 'truck', '/admin/expeditions', ['operations'], 'Opérations'],
   ['departs', 'Départs programmés', 'calendar', '/admin/departs', ['operations'], 'Opérations'],

@@ -252,7 +252,7 @@ export async function dashboardPage(c) {
   const user = c._user;
   const q = (sql) => value(c.db, sql);
   const counters = [];
-  if (can(user, 'devis')) counters.push(['devis', 'Nouvelles demandes de devis', await q("SELECT COUNT(*) FROM quotes WHERE status = 'nouveau'"), 'calculator', '/admin/devis?statut=nouveau', 'blue']);
+  if (can(user, 'devis')) counters.push(['devis', 'Nouvelles demandes de proforma', await q("SELECT COUNT(*) FROM quotes WHERE status = 'nouveau'"), 'calculator', '/admin/devis?statut=nouveau', 'blue']);
   if (can(user, 'expeditions')) {
     counters.push(['expeditions', 'Expéditions en cours', await q("SELECT COUNT(*) FROM shipments WHERE current_status <> 'livree'"), 'truck', '/admin/expeditions', 'blue']);
     counters.push(['expeditions', 'Expéditions en retard', await q(`SELECT COUNT(*) FROM shipments WHERE current_status <> 'livree' AND (current_status = 'incident' OR estimated_delivery < date('now','+2 hours'))`), 'alert', '/admin/expeditions?retard=1', 'danger']);
@@ -305,7 +305,7 @@ export async function dashboardPage(c) {
     const last = c.setting('last_backup_at');
     backupWarning = !last || Date.now() - new Date(last.replace(' ', 'T') + '+02:00').getTime() > 7 * 86400000;
   }
-  const statusLabel = { nouveau: 'Nouveau', en_etude: 'En étude', devis_envoye: 'Devis envoyé', accepte: 'Accepté', refuse: 'Refusé', archive: 'Archivé' };
+  const statusLabel = { nouveau: 'Nouveau', en_etude: 'En étude', devis_envoye: 'Proforma envoyée', accepte: 'Accepté', refuse: 'Refusé', archive: 'Archivé' };
 
   return adminLayout(c, {
     title: 'Tableau de bord', module: 'dashboard',
@@ -328,12 +328,12 @@ export async function dashboardPage(c) {
   </div>` : ''}
 
   <div class="dash-grid">
-    ${chart ? html`<section class="panel"><h2>Demandes de devis par mois</h2>${chart}</section>` : ''}
+    ${chart ? html`<section class="panel"><h2>Demandes de proforma par mois</h2>${chart}</section>` : ''}
     ${recentQuotes.length ? html`
     <section class="panel">
-      <h2>Dernières demandes de devis</h2>
+      <h2>Dernières demandes de proforma</h2>
       <ul class="mini-list">
-        ${recentQuotes.map((r) => html`<li><a href="/admin/devis/${r.reference}"><strong>${r.reference}</strong> · ${r.contact_name}</a><br><small>${r.origin_city} → ${r.dest_city} · ${c.formatDate(r.created_at, true)}</small> <span class="tag tag--${r.status}">${statusLabel[r.status]}</span></li>`)}
+        ${recentQuotes.map((r) => html`<li><a href="/admin/devis/${r.reference}"><strong>${r.reference}</strong> · ${r.contact_name}</a><br><small>${r.origin_city || 'Départ à préciser'} → ${r.dest_city} · ${c.formatDate(r.created_at, true)}</small> <span class="tag tag--${r.status}">${statusLabel[r.status]}</span></li>`)}
       </ul>
     </section>` : ''}
     ${demo && (demo.figures || demo.tariffs || demo.corridors || demo.pages) ? html`
@@ -364,7 +364,7 @@ function quotesChart(months) {
   const label = (k) => monthNames[Number(k.slice(5, 7)) - 1];
   return html`
   <figure class="chart">
-    <svg viewBox="0 0 ${W} ${H + 30}" role="img" aria-label="Histogramme des demandes de devis sur 12 mois">
+    <svg viewBox="0 0 ${W} ${H + 30}" role="img" aria-label="Histogramme des demandes de proforma sur 12 mois">
       ${[0, 0.5, 1].map((f) => html`<line x1="${pad}" x2="${W - pad}" y1="${H - f * (H - 20)}" y2="${H - f * (H - 20)}" class="chart__grid"/><text x="${pad - 6}" y="${H - f * (H - 20) + 4}" class="chart__axis" text-anchor="end">${Math.round(max * f)}</text>`)}
       ${months.map(([k, n], i) => {
         const h = (n / max) * (H - 20);
@@ -374,6 +374,6 @@ function quotesChart(months) {
           <text x="${(x + bw * 0.32).toFixed(1)}" y="${H + 18}" class="chart__axis" text-anchor="middle">${label(k)}</text></g>`;
       })}
     </svg>
-    <table class="sr-only"><caption>Demandes de devis par mois</caption><tbody>${months.map(([k, n]) => html`<tr><th>${k}</th><td>${n}</td></tr>`)}</tbody></table>
+    <table class="sr-only"><caption>Demandes de proforma par mois</caption><tbody>${months.map(([k, n]) => html`<tr><th>${k}</th><td>${n}</td></tr>`)}</tbody></table>
   </figure>`;
 }

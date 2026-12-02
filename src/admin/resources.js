@@ -224,7 +224,7 @@ export const services = {
   fields: [
     { name: 'title', label: 'Nom du service', langs: L3, required: true, max: 150, group: 'Présentation' },
     { name: 'slug', label: 'Adresse', type: 'slug', from: 'title_fr', group: 'Présentation' },
-    { name: 'mode', label: 'Famille (méga-menu, devis)', type: 'select', options: MODE_OPTIONS, allowEmpty: false, group: 'Présentation' },
+    { name: 'mode', label: 'Famille (méga-menu, proforma)', type: 'select', options: MODE_OPTIONS, allowEmpty: false, group: 'Présentation' },
     { name: 'icon', label: 'Icône', type: 'select', options: ICON_OPTIONS, allowEmpty: false, group: 'Présentation' },
     { name: 'summary', label: 'Résumé', langs: L2, type: 'textarea', rows: 2, max: 400, group: 'Présentation' },
     { name: 'body', label: 'Présentation', langs: L2, type: 'richtext', group: 'Présentation' },

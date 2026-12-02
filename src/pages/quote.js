@@ -99,9 +99,31 @@ function validate(v) {
 // Affichage du formulaire
 // ---------------------------------------------------------------------
 
-export async function quotePage(c, state = {}) {
+/** Onglets « Demande rapide » / « Demande détaillée » (liens : fonctionnent sans JavaScript). */
+function requestChoice(c, active) {
   const { t } = c;
+  const keep = new URLSearchParams();
+  for (const k of ['mode', 'from', 'to', 'depart']) if (c.url.searchParams.get(k)) keep.set(k, c.url.searchParams.get(k));
+  const quickUrl = '/proforma' + (keep.toString() ? '?' + keep.toString() : '');
+  keep.set('type', 'detaillee');
+  return html`
+  <h2 class="h3 request-choice__title">${t('proforma_choice')}</h2>
+  <nav class="request-choice" aria-label="${t('proforma_choice')}">
+    <a href="${quickUrl}" ${active === 'rapide' ? raw('aria-current="page"') : ''}>
+      ${icon('file')}<span><strong>${t('quick_tab')}</strong><small>${t('quick_tab_text')}</small></span>
+    </a>
+    <a href="/proforma?${keep.toString()}" ${active === 'detaillee' ? raw('aria-current="page"') : ''}>
+      ${icon('calculator')}<span><strong>${t('detailed_tab')}</strong><small>${t('detailed_tab_text')}</small></span>
+    </a>
+  </nav>`;
+}
+
+export async function quotePage(c, state = {}) {
   const q = c.url.searchParams;
+  // Demande rapide par défaut ; détaillée sur choix, ou après une erreur dans le formulaire détaillé
+  const type = state.type || (state.values ? 'detaillee' : q.get('type') === 'detaillee' ? 'detaillee' : 'rapide');
+  if (type === 'rapide') return quickPage(c, state);
+  const { t } = c;
   const v = state.values || {
     modes: MODES[q.get('mode')] && QUOTE_MODES.includes(q.get('mode')) ? [q.get('mode')] : [],
     origin_city: (q.get('from') || '').slice(0, 100), dest_city: (q.get('to') || '').slice(0, 100),
@@ -133,6 +155,7 @@ export async function quotePage(c, state = {}) {
 ${pageHead(t('nav_quote'), t('quote_lead'))}
 <section class="section">
   <div class="wrap quote">
+    ${requestChoice(c, 'detaillee')}
     ${Object.keys(err).length ? html`<div class="notice notice--error" role="alert" tabindex="-1" data-focus>${icon('alert')} ${t('form_has_errors')}${state.fileError ? html`<br>${t(state.fileError)}` : ''}</div>` : ''}
     ${state.formError ? html`<div class="notice notice--error" role="alert">${icon('alert')} ${t(state.formError)}</div>` : ''}
     <div class="notice notice--ok draft-notice" data-draft-notice hidden>
@@ -144,9 +167,10 @@ ${pageHead(t('nav_quote'), t('quote_lead'))}
     </ol>
     <div class="progress" aria-hidden="true"><div class="progress__bar" data-progress></div></div>
 
-    <form class="quote-form" action="/devis" method="post" enctype="multipart/form-data" data-quote-form data-draft-key="gct-devis" novalidate
+    <form class="quote-form" action="/proforma" method="post" enctype="multipart/form-data" data-quote-form data-draft-key="gct-devis" novalidate
           data-coef-air="${c.setting('vol_coef_air', '6000')}" data-coef-road="${c.setting('vol_coef_road', '333')}" data-coef-sea="${c.setting('vol_coef_sea', '1000')}" data-usd-cdf="${c.setting('usd_cdf_rate', '0')}">
       ${await formFields(c, 'quote')}
+      <input type="hidden" name="request_type" value="detaillee">
       <input type="hidden" name="depart" value="${val('depart')}">
 
       <!-- Étape 1 : mode -->
@@ -304,6 +328,7 @@ ${pageHead(t('nav_quote'), t('quote_lead'))}
 export async function quoteSubmit(c) {
   const { t } = c;
   const data = await c.request.formData();
+  if (data.get('request_type') === 'rapide') return quickSubmit(c, data);
   const values = readValues(data);
   const check = await verifyForm(c.env.APP_SECRET, 'quote', data, c.request);
   if (check) return quotePage(c, { values, errors: {}, formError: check === 'expired' ? 'form_error_expired' : 'form_error_spam', status: 400 });
@@ -332,7 +357,7 @@ export async function quoteSubmit(c) {
     const d = await one(c.db, 'SELECT * FROM departures WHERE id = ?', values.depart);
     if (d) message = `[Réservation départ n° ${d.id} : ${d.origin} → ${d.destination}, ${d.departure_at}]\n${message}`.trim();
   }
-  const ref = await nextReference(c.db, 'quote', 'DEV', 4);
+  const ref = await nextReference(c.db, 'quote', 'PRO', 4);
 
   const res = await run(c.db,
     `INSERT INTO quotes (reference, modes, origin_city, origin_country, dest_city, dest_country, pickup_date, goods_nature, category,
@@ -356,7 +381,7 @@ export async function quoteSubmit(c) {
   const summary = quoteSummary(c, ref, values, calc, est, { lang: 'fr' });
   sendLater(c, {
     to: c.setting('mail_to', c.setting('email')),
-    subject: `Nouvelle demande de devis ${ref} : ${values.origin_city} → ${values.dest_city}`,
+    subject: `Nouvelle demande de proforma ${ref} : ${values.origin_city} → ${values.dest_city}`,
     text: `${summary}\n\nContact : ${values.contact_name}${values.organization ? ' (' + values.organization + ')' : ''}\nTéléphone : ${phone}\nE-mail : ${values.email || '-'}\nRéponse souhaitée : ${values.reply_pref}\n\nMessage :\n${message || '-'}${upload?.ok ? '\n\nUne pièce jointe est disponible dans l\'admin.' : ''}`,
     replyTo: values.email || undefined,
   });
@@ -369,12 +394,21 @@ export async function quoteSubmit(c) {
   }
 
   const sig = (await sign(c.env.APP_SECRET, `quote|${ref}`)).slice(0, 24);
-  return Response.redirect(`${c.url.origin}/devis/merci?ref=${ref}&k=${sig}`, 303);
+  return Response.redirect(`${c.url.origin}/proforma/merci?ref=${ref}&k=${sig}`, 303);
 }
 
 /** Résumé texte d'une demande (e-mails, WhatsApp). */
 function quoteSummary(c, ref, v, calc, est, opts = {}) {
   const t = opts.lang ? makeT(opts.lang) : c.t;
+  if (v.request_type === 'rapide') {
+    return [
+      `${t('request_number')} : ${ref} (${t('quick_tab')})`,
+      v.origin_city ? `${t('quick_from')} : ${v.origin_city}` : '',
+      `${t('quick_to')} : ${v.dest_city}`,
+      v.quantity_text ? `${t('quick_qty')} : ${v.quantity_text}` : '',
+      `${t('quick_what')}\n${v.message || v.goods_nature}`,
+    ].filter(Boolean).join('\n');
+  }
   const lines = [
     `${t('request_number')} : ${ref}`,
     `${t('quote_mode')} : ${v.modes.map((m) => t(MODES[m][1])).join(', ')}`,
@@ -397,9 +431,9 @@ export async function quoteThanks(c) {
   const { t } = c;
   const ref = c.url.searchParams.get('ref') || '';
   const k = c.url.searchParams.get('k') || '';
-  const expected = /^DEV-\d{4}-\d{4,}$/.test(ref) ? (await sign(c.env.APP_SECRET, `quote|${ref}`)).slice(0, 24) : null;
+  const expected = /^(DEV|PRO)-\d{4}-\d{4,}$/.test(ref) ? (await sign(c.env.APP_SECRET, `quote|${ref}`)).slice(0, 24) : null;
   const quote = expected && expected === k ? await one(c.db, 'SELECT * FROM quotes WHERE reference = ?', ref) : null;
-  if (!quote) return Response.redirect(c.url.origin + '/devis', 303);
+  if (!quote) return Response.redirect(c.url.origin + '/proforma', 303);
 
   const v = { ...quote, modes: quote.modes.split(','), extras: (quote.extra_services || '').split(',').filter(Boolean) };
   const calc = { kg: quote.weight_kg, m3: quote.volume_m3, chargeable: quote.chargeable_kg };
@@ -424,4 +458,145 @@ ${pageHead(t('quote_thanks_title'), t('quote_thanks_lead'))}
   </div>
 </section>`;
   return layout(c, { title: t('quote_thanks_title'), noindex: true, scripts: ['assets/js/forms.js'] }, body);
+}
+
+
+// ---------------------------------------------------------------------
+// Demande rapide : le client écrit librement ce qu'il veut transporter,
+// guidé par quelques intitulés (destination, quantité).
+// ---------------------------------------------------------------------
+
+async function quickPage(c, state = {}) {
+  const { t } = c;
+  const q = c.url.searchParams;
+  const v = state.values || {
+    from: (q.get('from') || '').slice(0, 100), to: (q.get('to') || '').slice(0, 100),
+    mode: QUOTE_MODES.includes(q.get('mode')) ? q.get('mode') : '',
+    depart: /^\d+$/.test(q.get('depart') || '') ? q.get('depart') : '', reply_pref: 'whatsapp',
+  };
+  const err = state.errors || {};
+  const departure = v.depart ? await one(c.db, 'SELECT * FROM departures WHERE id = ? AND is_published = 1', v.depart) : null;
+  const req = html`<span class="req" aria-hidden="true">*</span>`;
+  const errMsg = (k) => (err[k] ? html`<span class="field__error" id="qe-${k}">${t(err[k])}</span>` : '');
+  const inv = (k) => (err[k] ? raw(`aria-invalid="true" aria-describedby="qe-${k}"`) : '');
+  const field = (name, label, attrs, required, hint = '') => html`
+    <div class="field">
+      <label for="q-${name}">${label}${required ? req : ''}</label>
+      <input class="input" id="q-${name}" name="${name}" value="${v[name] || ''}" ${raw(attrs)} ${required ? raw('required') : ''} ${inv(name)}>
+      ${hint ? html`<span class="hint">${hint}</span>` : ''}${errMsg(name)}
+    </div>`;
+
+  const body = html`
+${pageHead(t('nav_quote'), t('quote_lead'))}
+<section class="section">
+  <div class="wrap quote">
+    ${requestChoice(c, 'rapide')}
+    ${Object.keys(err).length ? html`<div class="notice notice--error" role="alert" tabindex="-1" data-focus>${icon('alert')} ${t('form_has_errors')}${state.fileError ? html`<br>${t(state.fileError)}` : ''}</div>` : ''}
+    ${state.formError ? html`<div class="notice notice--error" role="alert">${icon('alert')} ${t(state.formError)}</div>` : ''}
+    ${departure ? html`<p class="notice">${icon('calendar')} ${t('booking_for')} <strong>${departure.origin} → ${departure.destination}</strong>, ${c.formatDate(departure.departure_at, true)}</p>` : ''}
+    <form class="card quick-form stack-form" action="/proforma" method="post" enctype="multipart/form-data" data-validate novalidate>
+      ${await formFields(c, 'quote_quick')}
+      <input type="hidden" name="request_type" value="rapide">
+      <input type="hidden" name="mode" value="${v.mode || ''}">
+      <input type="hidden" name="depart" value="${v.depart || ''}">
+      <div class="field">
+        <label for="q-what">${t('quick_what')}${req}</label>
+        <textarea class="textarea" id="q-what" name="what" rows="5" maxlength="3000" required placeholder="${t('quick_what_ph')}" ${inv('what')}>${v.what || ''}</textarea>
+        <span class="hint">${t('quick_what_hint')}</span>${errMsg('what')}
+      </div>
+      <div class="form-grid">
+        ${field('from', t('quick_from'), `type="text" maxlength="100" autocomplete="off" placeholder="${t('quick_from_ph')}"`, false)}
+        ${field('to', t('quick_to'), `type="text" maxlength="100" autocomplete="off" placeholder="${t('quick_to_ph')}"`, true)}
+      </div>
+      ${field('qty', t('quick_qty'), `type="text" maxlength="200" placeholder="${t('quick_qty_ph')}"`, false)}
+      <div class="form-grid">
+        ${field('contact_name', t('full_name'), 'type="text" maxlength="150" autocomplete="name"', true)}
+        ${field('phone', t('phone'), 'type="tel" maxlength="30" autocomplete="tel" inputmode="tel" data-phone', true, t('phone_hint'))}
+      </div>
+      ${field('email', t('email_label'), 'type="email" maxlength="190" autocomplete="email"', false)}
+      <fieldset class="radio-row">
+        <legend class="label">${t('reply_pref')}${req}</legend>
+        ${REPLY.map((r) => html`<label class="radio-pill"><input type="radio" name="reply_pref" value="${r}" ${(v.reply_pref || 'whatsapp') === r ? raw('checked') : ''} required><span>${icon(r === 'whatsapp' ? 'whatsapp' : r === 'appel' ? 'phone' : 'mail')}${t('reply_' + r)}</span></label>`)}
+        ${errMsg('reply_pref')}
+      </fieldset>
+      ${filesEnabled(c.env) ? html`
+      <div class="field">
+        <label for="q-attachment">${t('attachment')}</label>
+        <input class="input input--file" id="q-attachment" name="attachment" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-max-size="5242880" data-type-error="${t('err_file_type')}" data-size-error="${t('err_file_big')}">
+        <span class="hint">${t('attachment_hint')}</span>
+      </div>` : ''}
+      <p class="muted"><small>${t('privacy_note')} <a href="/confidentialite">${t('nav_privacy')}</a></small></p>
+      <button class="btn btn--primary" type="submit">${icon('check')}${t('quick_send')}</button>
+    </form>
+    <p class="muted center mt-2">${t('prefer_direct')} <a href="${waLink(c, t('whatsapp_default_msg'))}" rel="noopener" target="_blank">WhatsApp</a> · <a href="${telHref(c.setting('phone_1'))}">${phoneDisplay(c.setting('phone_1'))}</a></p>
+  </div>
+</section>`;
+  const page = await layout(c, { title: t('nav_quote'), description: t('quote_lead'), breadcrumbs: [[t('nav_quote'), null]], scripts: ['assets/js/forms.js'] }, body);
+  if (state.status) page.status = state.status;
+  return page;
+}
+
+async function quickSubmit(c, data) {
+  const { t } = c;
+  const s = (k, max) => String(data.get(k) ?? '').trim().slice(0, max);
+  const v = {
+    what: s('what', 3000), from: s('from', 100), to: s('to', 100), qty: s('qty', 200),
+    contact_name: s('contact_name', 150), phone: s('phone', 30), email: s('email', 190).toLowerCase(),
+    reply_pref: s('reply_pref', 10), mode: QUOTE_MODES.includes(s('mode', 10)) ? s('mode', 10) : '', depart: s('depart', 10),
+  };
+  const again = (state) => quickPage(c, { ...state, type: 'rapide', values: v });
+  const check = await verifyForm(c.env.APP_SECRET, 'quote_quick', data, c.request);
+  if (check) return again({ formError: check === 'expired' ? 'form_error_expired' : 'form_error_spam', status: 400 });
+  if (await rateLimited(c.db, c.ip, 'quote_try', 20, 3600)) return again({ formError: 'form_error_rate', status: 429 });
+
+  const e = {};
+  if (v.what.length < 5) e.what = 'err_quick_what';
+  if (!v.to) e.to = 'err_required';
+  if (!v.contact_name) e.contact_name = 'err_required';
+  const phone = normalizePhone(v.phone);
+  if (!phone) e.phone = 'err_phone';
+  if (v.email && !/^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i.test(v.email)) e.email = 'err_email';
+  if (!REPLY.includes(v.reply_pref)) e.reply_pref = 'err_required';
+  if (v.reply_pref === 'email' && !v.email) e.email = 'err_email_needed';
+  let upload = null;
+  let fileError = '';
+  if (filesEnabled(c.env)) {
+    upload = await checkUpload(data.get('attachment'), ['pdf', 'jpg', 'png', 'webp']);
+    if (upload.error) fileError = upload.error === 'too_big' ? 'err_file_big' : 'err_file_type';
+  }
+  if (Object.keys(e).length || fileError) return again({ errors: e, fileError, status: 422 });
+  if (await rateLimited(c.db, c.ip, 'quote', 5, 3600)) return again({ formError: 'form_error_rate', status: 429 });
+
+  let message = v.what;
+  if (v.depart) {
+    const d = await one(c.db, 'SELECT * FROM departures WHERE id = ?', v.depart);
+    if (d) message = `[Réservation départ n° ${d.id} : ${d.origin} → ${d.destination}, ${d.departure_at}]\n${message}`;
+  }
+  const ref = await nextReference(c.db, 'quote', 'PRO', 4);
+  const res = await run(c.db,
+    `INSERT INTO quotes (reference, request_type, modes, origin_city, origin_country, dest_city, dest_country, goods_nature, category,
+       quantity_text, contact_name, phone, email, reply_pref, message, lang, ip)
+     VALUES (?, 'rapide', ?, ?, '', ?, '', ?, 'generale', ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ref, v.mode, v.from, v.to, v.what.slice(0, 255), v.qty || null, v.contact_name, phone, v.email || null, v.reply_pref, message, c.lang, c.ip);
+  if (upload?.ok) {
+    const key = await storeUpload(c.env, `devis/${ref}`, upload);
+    await run(c.db, 'INSERT INTO quote_files (quote_id, stored_name, original_name, mime, size_bytes) VALUES (?, ?, ?, ?, ?)',
+      res.meta.last_row_id, key, String(upload.file.name || 'piece-jointe').slice(0, 255), upload.type.mime, upload.file.size);
+  }
+  const row = { request_type: 'rapide', origin_city: v.from, dest_city: v.to, quantity_text: v.qty, message: v.what, goods_nature: v.what };
+  sendLater(c, {
+    to: c.setting('mail_to', c.setting('email')),
+    subject: `Nouvelle demande de proforma (rapide) ${ref} : ${v.to}`,
+    text: `${quoteSummary(c, ref, row, {}, null, { lang: 'fr' })}\n\nContact : ${v.contact_name}\nTéléphone : ${phone}\nE-mail : ${v.email || '-'}\nRéponse souhaitée : ${v.reply_pref}${upload?.ok ? "\n\nUne pièce jointe est disponible dans l'admin." : ''}`,
+    replyTo: v.email || undefined,
+  });
+  if (v.email) {
+    sendLater(c, {
+      to: v.email,
+      subject: `${t('ack_subject')} ${ref}`,
+      text: `${t('ack_hello', { name: v.contact_name })}\n\n${t('ack_body', { ref })}\n\n${quoteSummary(c, ref, row, {}, null)}\n\n${t('ack_contact')}\n${phoneDisplay(c.setting('phone_1'))} · WhatsApp ${phoneDisplay(c.setting('whatsapp'))}\n${c.setting('email')}\n\n${t('bank_warning')}\n\n${c.setting('site_name')}`,
+    });
+  }
+  const sig = (await sign(c.env.APP_SECRET, `quote|${ref}`)).slice(0, 24);
+  return Response.redirect(`${c.url.origin}/proforma/merci?ref=${ref}&k=${sig}`, 303);
 }

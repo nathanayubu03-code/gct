@@ -45,7 +45,7 @@ ${pageHead(t('nav_departures'), t('departures_lead'))}
             <td data-label="${t('cutoff')}">${d.cutoff_at ? c.formatDate(d.cutoff_at, true) : '—'}</td>
             <td data-label="${t('capacity')}"><span class="badge badge--${CAP[d.capacity_status]}">${t('capacity_' + d.capacity_status)}</span></td>
             <td>${d.capacity_status !== 'complet'
-              ? html`<a class="btn btn--primary btn--sm" href="/devis?${new URLSearchParams({ mode: d.mode, from: d.origin, to: d.destination, depart: d.id }).toString()}">${t('book_place')}</a>`
+              ? html`<a class="btn btn--primary btn--sm" href="/proforma?${new URLSearchParams({ mode: d.mode, from: d.origin, to: d.destination, depart: d.id }).toString()}">${t('book_place')}</a>`
               : html`<span class="muted">${t('capacity_complet')}</span>`}</td>
           </tr>`)}
         </tbody>
