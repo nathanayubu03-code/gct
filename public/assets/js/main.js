@@ -170,6 +170,14 @@
   }
 
   /* ------------------------------------------------------------------
+     Carte de la RDC : points qui circulent (animation SVG) arrêtés si
+     l'appareil demande moins de mouvement
+     ------------------------------------------------------------------ */
+  if (reduceMotion) {
+    document.querySelectorAll('[data-rdc-map] svg').forEach(function (svg) { if (svg.pauseAnimations) { svg.pauseAnimations(); } });
+  }
+
+  /* ------------------------------------------------------------------
      Carte des corridors : survol, clic, clavier
      ------------------------------------------------------------------ */
   document.querySelectorAll('[data-map]').forEach(function (map) {

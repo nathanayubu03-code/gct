@@ -6,7 +6,10 @@ import { html } from '../lib/html.js';
 import { all, one } from '../lib/db.js';
 import { icon, excerpt, modeLabel, modeIcon, phoneDisplay, telHref, waLink, isoGoma } from '../lib/util.js';
 import { layout, activeServices } from '../views/layout.js';
-import { loadCorridors, corridorMap } from '../views/corridor-map.js';
+import { rdcMap } from '../views/rdc-map.js';
+
+/** Logo officiel de l'entreprise : affiché animé en deux calques (aigle et globe). */
+export const OFFICIAL_LOGO = '/assets/img/logo-officiel.webp';
 
 const NOW = "datetime('now','+2 hours')";
 
@@ -14,7 +17,7 @@ export async function homePage(c) {
   const { t, tr, setting } = c;
   const showUnconfirmed = setting('show_unconfirmed_figures', '1') === '1';
 
-  const [services, figures, sectors, departures, postsAll, nextEvent, testimonials, partners, corridors] = await Promise.all([
+  const [services, figures, sectors, departures, postsAll, nextEvent, testimonials, partners] = await Promise.all([
     activeServices(c),
     all(c.db, `SELECT * FROM key_figures WHERE is_active = 1 ${showUnconfirmed ? '' : 'AND is_confirmed = 1'} ORDER BY sort_order LIMIT 4`),
     all(c.db, 'SELECT * FROM sectors WHERE is_active = 1 ORDER BY sort_order'),
@@ -26,14 +29,13 @@ export async function homePage(c) {
     one(c.db, `SELECT * FROM events WHERE status = 'publie' AND starts_at >= ${NOW} ORDER BY is_featured DESC, starts_at LIMIT 1`),
     all(c.db, 'SELECT * FROM testimonials WHERE is_validated = 1 AND consent = 1 ORDER BY sort_order, id DESC LIMIT 3'),
     all(c.db, 'SELECT * FROM partners WHERE is_published = 1 AND authorization_obtained = 1 AND logo IS NOT NULL ORDER BY sort_order'),
-    loadCorridors(c),
   ]);
   const homeServices = services.filter((s) => s.show_on_home === 1);
   // Trois cartes : l'événement à venir le plus proche remplace le troisième article
   const posts = nextEvent ? postsAll.slice(0, 2) : postsAll;
   const heroImage = setting('hero_image');
   const heroVideo = setting('hero_video');
-  const logo = '/' + setting('logo_path', 'assets/img/logo.svg').replace(/^\//, '');
+  const logo = '/' + setting('logo_path', 'assets/img/logo-officiel.webp').replace(/^\//, '');
   const quoteModes = ['road', 'air', 'sea', 'lake', 'customs', 'warehouse'];
   const capClass = { disponible: 'ok', presque_complet: 'warn', complet: 'danger' };
   const fmt = (n) => Number(n).toLocaleString('fr-FR').replace(/ | /g, ' ');
@@ -72,9 +74,15 @@ export async function homePage(c) {
           <a class="btn btn--ghost-light" href="/services">${t('hero_cta_services')}</a>
         </div>
       </div>
+      ${logo === OFFICIAL_LOGO ? html`
+      <div class="hero__logo logo-anim" aria-hidden="true">
+        <img class="logo-anim__globe" src="/assets/img/logo-globe.webp" alt="" width="600" height="733" fetchpriority="high">
+        <span class="logo-anim__shine"></span>
+        <img class="logo-anim__eagle" src="/assets/img/logo-aigle.webp" alt="" width="600" height="733" fetchpriority="high">
+      </div>` : html`
       <div class="hero__logo" aria-hidden="true">
         <img src="${logo}" alt="" width="330" height="421" fetchpriority="high">
-      </div>
+      </div>`}
     </div>
   </div>
 </section>
@@ -180,22 +188,26 @@ ${figures.length ? html`
   </div>
 </section>
 
-<!-- 7. Aperçu des corridors -->
-${corridors.length ? html`
-<section class="section" aria-labelledby="corridors-title">
-  <div class="wrap home-corridors">
+<!-- 7. Partout en RDC : carte du pays et trajets depuis Goma -->
+<section class="section section--rdc" aria-labelledby="rdc-title">
+  <div class="wrap home-rdc">
     <div class="reveal" data-reveal>
-      <span class="kicker">${t('nav_corridors')}</span>
-      <h2 id="corridors-title">${t('corridors_title')}</h2>
-      <p class="muted">${t('corridors_lead')}</p>
+      <span class="kicker">${t('rdc_kicker')}</span>
+      <h2 id="rdc-title">${t('rdc_title')}</h2>
+      <p class="muted">${t('rdc_lead')}</p>
       <ul class="corridor-list">
-        ${corridors.slice(0, 5).map((co) => html`<li>${icon(modeIcon(co.modes.split(',')[0]))}<span><strong>${tr(co, 'name')}</strong><br><small>${tr(co, 'lead_time')}</small></span></li>`)}
+        <li>${icon('truck')}<span><strong>${t('rdc_point_road')}</strong><br><small>${t('rdc_point_road_text')}</small></span></li>
+        <li>${icon('boat')}<span><strong>${t('rdc_point_water')}</strong><br><small>${t('rdc_point_water_text')}</small></span></li>
+        <li>${icon('plane')}<span><strong>${t('rdc_point_air')}</strong><br><small>${t('rdc_point_air_text')}</small></span></li>
       </ul>
-      <a class="btn btn--ghost" href="/corridors">${t('corridors_cta')}${icon('arrow-right')}</a>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="/devis">${t('hero_cta_quote')}${icon('arrow-right')}</a>
+        <a class="btn btn--ghost" href="/corridors">${t('rdc_import_routes')}</a>
+      </div>
     </div>
-    <div class="reveal" data-reveal>${corridorMap(c, corridors)}</div>
+    <div class="reveal" data-reveal>${rdcMap(c)}</div>
   </div>
-</section>` : ''}
+</section>
 
 <!-- 8. Secteurs servis -->
 ${sectors.length ? html`

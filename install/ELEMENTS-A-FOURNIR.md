@@ -1,12 +1,13 @@
 # Éléments à fournir par l'entreprise
 
+Déjà fournis et intégrés : le logo officiel (animé sur l'accueil) et la carte de la RDC (accueil, section « Partout en RDC »).
+
 Le site est en ligne avec des contenus de démonstration. Voici ce que GLOBAL CARGO TRANSPORT doit fournir ou valider pour le rendre définitif. Chaque élément se saisit ensuite dans l'admin, sans toucher au code. Le tableau de bord de l'admin liste en permanence les valeurs encore marquées « Démo ».
 
 ## Priorité 1 : avant l'ouverture au public
 
 | Élément | Où le saisir dans l'admin | Remarque |
 |---|---|---|
-| Logo officiel en haute définition (PNG ou WebP, fond transparent, au moins 800 px de large) | Paramètres > Logo | Le site utilise en attendant une reproduction vectorielle animée du logo |
 | Horaires d'ouverture réels | Paramètres > Coordonnées | Actuellement : lun-ven 8h-17h, sam 8h-13h (supposition) |
 | Liste réelle des services proposés | Services | 6 services actifs, 9 désactivés en attente de confirmation (ferroviaire, groupage, projets, déménagement, véhicules, colis, assurance, location, conseil) |
 | Délais indicatifs confirmés pour chaque service et chaque corridor | Services ; Corridors | Délais actuels marqués « Démo » |

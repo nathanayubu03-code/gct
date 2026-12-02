@@ -133,10 +133,11 @@ D1 garde automatiquement 30 jours d'historique (Time Travel) : on peut revenir �
 
 ## Logo officiel
 
-Le site utilise `public/assets/img/logo.svg`, une reproduction vectorielle animée du logo. Pour utiliser le fichier original :
+Le logo officiel de l'entreprise (aigle sur le globe, « We can carry the world ») est installé : `public/assets/img/logo-officiel.webp`.
 
-1. Déposez-le sur GitHub dans `public/assets/img/` (PNG ou WebP, fond transparent, au moins 800 px de large).
-2. Dans la console D1, exécutez : `UPDATE settings SET svalue = 'assets/img/logo-officiel.png' WHERE skey = 'logo_path';` (en adaptant le nom du fichier).
+- Sur l'accueil, il est animé en deux calques : l'aigle se pose sur le globe à l'ouverture de la page, puis se balance doucement ; un reflet passe sur le globe (`logo-aigle.webp` et `logo-globe.webp`).
+- En-tête, pied de page et admin utilisent une version allégée (`logo-mini.webp`) ; le fond du site, une version en filigrane très discrète.
+- Pour le remplacer plus tard : Admin > Paramètres > Logo (PNG ou WebP à fond transparent). « Revenir à l'image par défaut » réinstalle le logo officiel animé.
 
 ## Limites à connaître
 

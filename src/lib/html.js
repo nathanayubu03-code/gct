@@ -64,7 +64,12 @@ export function cleanHtml(input) {
       keep.push(`${a}="${esc(val)}"`);
     }
     if (name === 'a') keep.push('rel="noopener"');
-    if (name === 'img') keep.push('loading="lazy"');
+    if (name === 'img') {
+      // Une image sans adresse valide n'a rien à afficher : on la retire
+      if (!keep.some((k) => k.startsWith('src='))) return '';
+      if (!keep.some((k) => k.startsWith('alt='))) keep.push('alt=""');
+      keep.push('loading="lazy"');
+    }
     return `<${name}${keep.length ? ' ' + keep.join(' ') : ''}>`;
   });
 }

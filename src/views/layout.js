@@ -38,7 +38,12 @@ export async function layout(c, page, body) {
   const siteName = setting('site_name', 'GLOBAL CARGO TRANSPORT SARL');
   const shortName = setting('site_short_name', 'GLOBAL CARGO TRANSPORT');
   const slogan = setting('slogan', 'WE CAN CARRY THE WORLD');
-  const logo = '/' + setting('logo_path', 'assets/img/logo.svg').replace(/^\//, '');
+  const logo = '/' + setting('logo_path', 'assets/img/logo-officiel.webp').replace(/^\//, '');
+  // Logo officiel : versions allégées pour l'en-tête et le filigrane. Logo envoyé depuis l'admin : utilisé tel quel.
+  const official = logo === '/assets/img/logo-officiel.webp';
+  const logoSmall = official ? '/assets/img/logo-mini.webp' : logo;
+  const logoWatermark = official ? '/assets/img/logo-filigrane.webp' : logo;
+  const favicon = '/' + setting('favicon_path', 'assets/img/favicon.png').replace(/^\//, '');
   const fullTitle = page.title ? `${page.title} | ${shortName}` : `${shortName} | ${slogan}`;
   const desc = page.description || t('hero_lead');
   const path = c.url.pathname;
@@ -99,7 +104,8 @@ ${page.noindex ? raw('<meta name="robots" content="noindex, follow">') : ''}
 ${c.langs.map((code) => html`<link rel="alternate" hreflang="${code}" href="${c.abs(path) + (code === DEFAULT_LANG ? '' : '?lang=' + code)}">\n`)}
 <link rel="alternate" hreflang="x-default" href="${c.abs(path)}">
 <meta name="theme-color" content="#006FB3">
-<link rel="icon" href="/${setting('favicon_path', 'assets/img/favicon.svg')}" type="image/svg+xml">
+<link rel="icon" href="${favicon}" type="${favicon.endsWith('.svg') ? 'image/svg+xml' : 'image/png'}">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <meta property="og:type" content="${page.ogType}">
 <meta property="og:site_name" content="${shortName}">
 <meta property="og:title" content="${page.title || shortName}">
@@ -121,9 +127,9 @@ ${jsonLd(c, orgLd)}
 ${crumbsLd ? jsonLd(c, crumbsLd) : ''}
 ${page.jsonld.map((d) => jsonLd(c, d))}
 </head>
-<body class="${page.bodyClass}">
+<body class="${page.bodyClass}${official ? ' has-watermark' : ''}">
 <a class="skip-link" href="#main">${t('skip_to_content')}</a>
-<img class="site-watermark" src="${logo}" alt="" aria-hidden="true" width="620" height="790" decoding="async">
+${official ? '' : html`<img class="site-watermark" src="${logoWatermark}" alt="" aria-hidden="true" width="620" height="757" decoding="async">`}
 
 <div class="topbar">
   <div class="wrap">
@@ -150,7 +156,7 @@ ${alert ? html`
 <header class="site-header" id="site-header">
   <div class="wrap site-header__inner">
     <a class="brand" href="/">
-      <img src="${logo}" alt="" width="46" height="58">
+      <img src="${logoSmall}" alt="" width="46" height="56">
       <span class="brand__name">GLOBAL CARGO<br>TRANSPORT<small>SARL</small></span>
     </a>
     <button class="nav-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" data-label-open="${t('open_menu')}" data-label-close="${t('close_menu')}">
@@ -195,7 +201,7 @@ ${body}
   <div class="wrap footer-grid">
     <div>
       <div class="footer-brand">
-        <img src="${logo}" alt="" width="72" height="72" loading="lazy">
+        <img src="${logoSmall}" alt="" width="72" height="72" loading="lazy">
         <div><strong>${siteName}</strong><br><span class="footer-slogan">${slogan}</span></div>
       </div>
       <p>${t('footer_about')}</p>

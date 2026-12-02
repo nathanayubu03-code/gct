@@ -320,3 +320,36 @@ h1 .icon, h2 .icon, h3 .icon { display: inline-block; vertical-align: -.15em; }
 .card__icon--ok .icon { width: 40px; height: 40px; }
 .card .ref-number { font-size: clamp(1.8rem, 6vw, 2.6rem); font-weight: 700; color: var(--blue); letter-spacing: .04em; margin: 0 0 12px; font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) { .quote-nav { flex-wrap: nowrap; } .quote-nav .btn { padding: 12px 14px; } }
+
+/* =====================================================================
+   Accueil : « Partout en RDC », carte du pays et trajets depuis Goma
+   ===================================================================== */
+.home-rdc { display: grid; gap: 32px; align-items: center; }
+@media (min-width: 1024px) { .home-rdc { grid-template-columns: .85fr 1.15fr; gap: 48px; } }
+.rdc-map { margin: 0; }
+.rdc-map__canvas { position: relative; }
+.rdc-map__canvas img { width: 100%; height: auto; filter: drop-shadow(0 12px 24px rgba(0, 50, 90, .18)); }
+.rdc-map__canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rdc-route { fill: none; stroke: #FFB547; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 10; opacity: .95; }
+.js .rdc-map .rdc-route { stroke-dasharray: 1400; stroke-dashoffset: 1400; }
+.js .rdc-map.is-in .rdc-route { animation: rdc-draw 1.6s cubic-bezier(.4,0,.2,1) forwards; }
+.js .rdc-map.is-in .rdc-route:nth-child(3n+1) { animation-delay: .15s; }
+.js .rdc-map.is-in .rdc-route:nth-child(3n+2) { animation-delay: .35s; }
+@keyframes rdc-draw { 0% { stroke-dasharray: 1400; stroke-dashoffset: 1400; } 99% { stroke-dasharray: 1400; stroke-dashoffset: 0; } 100% { stroke-dasharray: 2 10; stroke-dashoffset: 0; } }
+.rdc-mover { fill: #fff; stroke: #E8890C; stroke-width: 4; }
+.js .rdc-map:not(.is-in) .rdc-mover { opacity: 0; }
+.rdc-city__dot { fill: #fff; stroke: var(--blue-deep); stroke-width: 4; }
+.rdc-city--hub .rdc-city__dot { fill: #E8890C; stroke: #fff; stroke-width: 4; }
+.rdc-city__pulse { fill: none; stroke: #E8890C; stroke-width: 4; transform-box: fill-box; transform-origin: center; animation: rdc-pulse 2.2s ease-out infinite; }
+@keyframes rdc-pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.8); opacity: 0; } }
+.rdc-city text { font: 700 21px var(--font); fill: #0F2233; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+.rdc-city--hub text { font-size: 27px; fill: var(--blue-deep); }
+.rdc-map__caption { margin-top: 14px; font-size: .9rem; color: var(--muted); }
+.rdc-map__caption strong { display: flex; align-items: center; gap: 6px; color: var(--text); margin-bottom: 4px; }
+.rdc-map__list { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.rdc-map__list li { background: var(--ice); border-radius: 99px; padding: 2px 10px; font-size: .82rem; color: var(--text); }
+@media (prefers-reduced-motion: reduce) {
+  .js .rdc-map .rdc-route { stroke-dasharray: 2 10; stroke-dashoffset: 0; animation: none !important; }
+  .rdc-mover { display: none; }
+  .rdc-city__pulse { animation: none; }
+}

@@ -235,7 +235,7 @@ export async function settingsModule(c, rest) {
           if (!checked.ok) { errors[r.skey] = 'Image PNG, WebP ou JPG, 5 Mo maximum.'; continue; }
           updates.push([r.skey, await storeUpload(c.env, 'media', checked, { inline: true })]);
         } else if (data.get(`${r.skey}__reset`)) {
-          updates.push([r.skey, { logo_path: 'assets/img/logo.svg', og_image: 'assets/img/og-default.jpg', hero_image: '' }[r.skey]]);
+          updates.push([r.skey, { logo_path: 'assets/img/logo-officiel.webp', og_image: 'assets/img/og-default.jpg', hero_image: '' }[r.skey]]);
         }
         continue;
       }
@@ -269,7 +269,7 @@ export async function settingsModule(c, rest) {
       return html`<div class="field field--wide"><span class="label">${r.label}</span>
         ${val(r) ? html`<div class="image-preview image-preview--contain"><img src="/${val(r)}" alt=""></div>` : html`<p class="hint">Aucune image.</p>`}
         ${filesEnabled(c.env) ? html`<input class="input input--file" name="${r.skey}__file" type="file" aria-label="${r.label} : choisir un fichier" accept="image/png,image/webp,image/jpeg" ${r.skey === 'logo_path' ? raw('data-resize="800" data-keep-format') : raw('data-resize="1600"')}>` : html`<p class="hint">Activez R2 pour envoyer une image.</p>`}
-        ${r.skey === 'logo_path' ? html`<span class="hint">Logo officiel en PNG ou WebP à fond transparent. Le logo vectoriel animé reste disponible avec « Revenir au logo par défaut ».</span>` : ''}
+        ${r.skey === 'logo_path' ? html`<span class="hint">Le logo officiel de l'entreprise est déjà installé et animé sur l'accueil. Pour le remplacer, envoyez un PNG ou WebP à fond transparent ; « Revenir à l'image par défaut » réinstalle le logo officiel animé.</span>` : ''}
         <label class="check"><input type="checkbox" name="${r.skey}__reset" value="1"> Revenir à l'image par défaut</label>${err}</div>`;
     }
     const long = ['address', 'hours_fr', 'hours_en', 'hours_sw', 'host_info'].includes(r.skey);

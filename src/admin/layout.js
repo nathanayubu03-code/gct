@@ -13,7 +13,7 @@ const head = (c, title) => html`<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>${title} | Admin GLOBAL CARGO TRANSPORT</title>
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700&amp;display=swap">
@@ -40,7 +40,7 @@ export function adminLayout(c, page, body) {
 <div class="admin-shell">
   <aside class="sidebar" id="sidebar" aria-label="Menu de l'administration">
     <a class="sidebar__brand" href="/admin">
-      <img src="/assets/img/logo.svg" alt="" width="36" height="46">
+      <img src="/assets/img/logo-mini.webp" alt="" width="36" height="44">
       <span>GLOBAL CARGO<br><small>Administration</small></span>
     </a>
     <nav>
@@ -87,7 +87,7 @@ export function authLayout(c, title, body) {
 <body class="auth">
 <main class="auth-box" id="main">
   <div class="auth-box__brand">
-    <img src="/assets/img/logo.svg" alt="" width="72" height="92">
+    <img src="/assets/img/logo-mini.webp" alt="" width="72" height="88">
     <p><strong>GLOBAL CARGO TRANSPORT</strong><br>Espace d'administration</p>
   </div>
   ${body}
