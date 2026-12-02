@@ -366,3 +366,9 @@ h1 .icon, h2 .icon, h3 .icon { display: inline-block; vertical-align: -.15em; }
 .request-choice a:hover { border-color: var(--sky); }
 .request-choice a[aria-current="page"] { border-color: var(--blue); background: var(--ice); box-shadow: inset 0 0 0 1px var(--blue); }
 .quick-form textarea { min-height: 160px; }
+.quick-guide { background: var(--ice); border-left: 4px solid var(--sky); border-radius: var(--radius); padding: 14px 16px; }
+.quick-guide p { margin: 0 0 8px; color: var(--blue); }
+.quick-guide ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px 16px; grid-template-columns: 1fr 1fr; }
+.quick-guide li { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.quick-guide .icon { width: 20px; height: 20px; color: var(--blue); flex: none; }
+.quick-form textarea { min-height: 180px; font-size: 1.05rem; }

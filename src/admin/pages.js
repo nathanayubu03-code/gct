@@ -333,7 +333,7 @@ export async function dashboardPage(c) {
     <section class="panel">
       <h2>Dernières demandes de proforma</h2>
       <ul class="mini-list">
-        ${recentQuotes.map((r) => html`<li><a href="/admin/devis/${r.reference}"><strong>${r.reference}</strong> · ${r.contact_name}</a><br><small>${r.origin_city || 'Départ à préciser'} → ${r.dest_city} · ${c.formatDate(r.created_at, true)}</small> <span class="tag tag--${r.status}">${statusLabel[r.status]}</span></li>`)}
+        ${recentQuotes.map((r) => html`<li><a href="/admin/devis/${r.reference}"><strong>${r.reference}</strong> · ${r.contact_name}</a><br><small>${r.origin_city || r.dest_city ? `${r.origin_city || '?'} → ${r.dest_city || '?'}` : 'Demande écrite'} · ${c.formatDate(r.created_at, true)}</small> <span class="tag tag--${r.status}">${statusLabel[r.status]}</span></li>`)}
       </ul>
     </section>` : ''}
     ${demo && (demo.figures || demo.tariffs || demo.corridors || demo.pages) ? html`

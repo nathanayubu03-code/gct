@@ -13,8 +13,8 @@ import { csrfInput, redirectTo, flashFrom, pageTitle, deleteButton, pager, filte
 
 const modeName = (m) => (MODE_OPTIONS.find(([k]) => k === m) || [m, m])[1];
 /** « Kinshasa (RDC) → Kisangani », sans parenthèses vides ni départ manquant. */
-const place = (city, country) => (city ? `${city}${country ? ` (${country})` : ''}` : 'Départ à préciser');
-const route = (q) => `${place(q.origin_city, q.origin_country)} → ${place(q.dest_city, q.dest_country)}`;
+const place = (city, country) => (city ? `${city}${country ? ` (${country})` : ''}` : 'À préciser');
+const route = (q) => (!q.origin_city && !q.dest_city ? 'Écrit par le client (voir sa demande)' : `${place(q.origin_city, q.origin_country)} → ${place(q.dest_city, q.dest_country)}`);
 const modesText = (q) => (q.modes ? q.modes.split(',').filter(Boolean).map(modeName).join(', ') : 'À préciser');
 const forbidden = () => new Response('Jeton de sécurité invalide. Rechargez la page.', { status: 403 });
 const wa = (phone, text) => `https://wa.me/${String(phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
@@ -154,7 +154,7 @@ async function quoteDetail(c, q) {
           ${dl('Trajet', route(q))}
           ${dl('Quantité indiquée', q.quantity_text)}
           ${dl('Enlèvement souhaité', q.pickup_date ? c.formatDate(q.pickup_date) : '')}
-          ${dl('Marchandise', q.goods_nature)}${dl('Catégorie', cats[q.category] || q.category)}
+          ${q.request_type === 'rapide' ? '' : dl('Marchandise', q.goods_nature)}${dl('Catégorie', cats[q.category] || q.category)}
           ${dl('Colis / conteneurs', q.packages_count)}${dl('Conteneur', q.container_type)}
           ${dl('Poids réel', q.weight_kg ? `${q.weight_kg} kg` : '')}${dl('Dimensions', q.dimensions)}
           ${dl('Volume', q.volume_m3 ? `${q.volume_m3} m³` : '')}${dl('Poids taxable', q.chargeable_kg ? `${q.chargeable_kg} kg` : '')}
