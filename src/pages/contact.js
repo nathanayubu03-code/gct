@@ -136,7 +136,7 @@ export async function sitemapXml(c) {
     all(c.db, "SELECT slug, updated_at FROM events WHERE status = 'publie'"),
     all(c.db, "SELECT slug, updated_at FROM jobs WHERE is_published = 1 AND (deadline IS NULL OR deadline >= date('now','+2 hours'))"),
   ]);
-  const staticPaths = ['/', '/a-propos', '/services', '/corridors', '/suivi', '/proforma', '/outils', '/secteurs', '/actualites', '/evenements', '/departs', '/galerie', '/carrieres', '/faq', '/contact', '/mentions-legales', '/confidentialite', '/conditions-generales'];
+  const staticPaths = ['/', '/a-propos', '/services', '/corridors', '/suivi', '/proforma', '/outils', '/secteurs', '/actualites', '/evenements', '/galerie', '/carrieres', '/faq', '/contact', '/mentions-legales', '/confidentialite', '/conditions-generales'];
   const entries = [
     ...staticPaths.map((p) => [p, null]),
     ...services.map((r) => ['/services/' + r.slug, r.updated_at]),

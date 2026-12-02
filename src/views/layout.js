@@ -212,7 +212,7 @@ ${body}
     <div>
       <h2>${t('quick_links')}</h2>
       <ul class="footer-list">
-        ${[['/a-propos', 'nav_about'], ['/suivi', 'nav_tracking'], ['/proforma', 'nav_quote'], ['/departs', 'nav_departures'], ['/outils', 'nav_tools'], ['/actualites', 'nav_news'], ['/carrieres', 'nav_careers'], ['/faq', 'nav_faq']]
+        ${[['/a-propos', 'nav_about'], ['/suivi', 'nav_tracking'], ['/proforma', 'nav_quote'], ['/outils', 'nav_tools'], ['/actualites', 'nav_news'], ['/carrieres', 'nav_careers'], ['/faq', 'nav_faq']]
           .map(([href, k]) => html`<li><a href="${href}">${t(k)}</a></li>`)}
       </ul>
     </div>

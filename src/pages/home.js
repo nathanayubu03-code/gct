@@ -4,7 +4,7 @@
  */
 import { html } from '../lib/html.js';
 import { all, one } from '../lib/db.js';
-import { icon, excerpt, modeLabel, modeIcon, phoneDisplay, telHref, waLink, isoGoma } from '../lib/util.js';
+import { icon, excerpt, modeLabel, phoneDisplay, telHref, waLink, isoGoma } from '../lib/util.js';
 import { layout, activeServices } from '../views/layout.js';
 import { rdcMap } from '../views/rdc-map.js';
 
@@ -17,11 +17,10 @@ export async function homePage(c) {
   const { t, tr, setting } = c;
   const showUnconfirmed = setting('show_unconfirmed_figures', '1') === '1';
 
-  const [services, figures, sectors, departures, postsAll, nextEvent, testimonials, partners] = await Promise.all([
+  const [services, figures, sectors, postsAll, nextEvent, testimonials, partners] = await Promise.all([
     activeServices(c),
     all(c.db, `SELECT * FROM key_figures WHERE is_active = 1 ${showUnconfirmed ? '' : 'AND is_confirmed = 1'} ORDER BY sort_order LIMIT 4`),
     all(c.db, 'SELECT * FROM sectors WHERE is_active = 1 ORDER BY sort_order'),
-    all(c.db, `SELECT * FROM departures WHERE is_published = 1 AND departure_at >= ${NOW} ORDER BY departure_at LIMIT 3`),
     all(c.db, `SELECT p.*, pc.name_fr AS cat_name_fr, pc.name_en AS cat_name_en
                  FROM posts p LEFT JOIN post_categories pc ON pc.id = p.category_id
                 WHERE p.status IN ('publie','programme') AND p.published_at <= ${NOW}
@@ -37,7 +36,6 @@ export async function homePage(c) {
   const heroVideo = setting('hero_video');
   const logo = '/' + setting('logo_path', 'assets/img/logo-officiel.webp').replace(/^\//, '');
   const quoteModes = ['road', 'air', 'sea', 'lake', 'customs', 'warehouse'];
-  const capClass = { disponible: 'ok', presque_complet: 'warn', complet: 'danger' };
   const fmt = (n) => Number(n).toLocaleString('fr-FR').replace(/ | /g, ' ');
 
   const body = html`
@@ -222,36 +220,6 @@ ${sectors.length ? html`
     </ul>
   </div>
 </section>` : ''}
-
-<!-- 9. Prochains départs -->
-<section class="section" aria-labelledby="departures-title">
-  <div class="wrap">
-    <div class="flex-between section__head reveal" data-reveal>
-      <div><h2 id="departures-title">${t('departures_title')}</h2><p>${t('departures_lead')}</p></div>
-      <a class="btn btn--ghost btn--sm" href="/departs">${t('all_departures')}</a>
-    </div>
-    ${departures.length ? html`
-    <ul class="departures reveal-stagger" data-reveal>
-      ${departures.map((d) => {
-        const [day, mon] = c.dateBadge(d.departure_at);
-        const book = new URLSearchParams({ mode: d.mode, from: d.origin, to: d.destination, depart: d.id });
-        return html`
-      <li class="departure">
-        <div class="departure__top">
-          <time class="date-badge" datetime="${isoGoma(d.departure_at)}"><strong>${day}</strong><span>${mon}</span></time>
-          <div>
-            <div class="departure__route">${d.origin}${icon('arrow-right')}${d.destination}</div>
-            <div class="departure__kind">${icon(modeIcon(d.mode))}${tr(d, 'kind') || modeLabel(c, d.mode)}</div>
-          </div>
-        </div>
-        <span class="badge badge--${capClass[d.capacity_status]}">${t('capacity_' + d.capacity_status)}</span>
-        ${d.cutoff_at ? html`<p class="departure__meta">${t('departure_cutoff')} ${c.formatDate(d.cutoff_at, true)}</p>` : ''}
-        ${d.capacity_status !== 'complet' ? html`<a class="btn btn--primary btn--sm" href="/proforma?${book.toString()}">${t('book_place')}</a>` : ''}
-      </li>`;
-      })}
-    </ul>` : html`<p class="notice">${t('departures_none')}</p>`}
-  </div>
-</section>
 
 <!-- 10. Pourquoi nous choisir -->
 <section class="section section--ice" aria-labelledby="why-title">
