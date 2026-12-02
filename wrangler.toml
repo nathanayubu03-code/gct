@@ -5,6 +5,9 @@
 name = "gct"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
+# Garde les variables ajoutées dans le tableau de bord Cloudflare à chaque déploiement
+# (sans cette ligne, un déploiement efface celles qui ne sont pas dans ce fichier).
+keep_vars = true
 workers_dev = true
 
 # Fichiers statiques (CSS, JS, images) servis directement par Cloudflare.
