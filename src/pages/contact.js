@@ -36,6 +36,7 @@ ${pageHead(t('nav_contact'), t('contact_lead'))}
         <span class="card__icon">${icon('mail')}</span>
         <h2 class="h3">${t('write_us')}</h2>
         <a class="big-link" href="mailto:${setting('email')}">${setting('email')}</a>
+        ${setting('email_2') ? html`<a class="big-link" href="mailto:${setting('email_2')}">${setting('email_2')}</a>` : ''}
       </article>
       <article class="card">
         <span class="card__icon">${icon('clock')}</span>

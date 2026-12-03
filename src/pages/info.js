@@ -58,7 +58,7 @@ ${pageHead(t('nav_legal'), t('legal_lead'))}
         ${copyRow(t('rccm'), setting('rccm'))}
         ${copyRow(t('id_nat'), setting('id_nat'))}
         ${copyRow(t('tax_number'), setting('tax_number'))}
-        <div class="copy-row"><dt>${t('email_label')}</dt><dd><a href="mailto:${setting('email')}">${setting('email')}</a></dd></div>
+        <div class="copy-row"><dt>${t('email_label')}</dt><dd><a href="mailto:${setting('email')}">${setting('email')}</a>${setting('email_2') ? html`<br><a href="mailto:${setting('email_2')}">${setting('email_2')}</a>` : ''}</dd></div>
       </dl>
     </article>
     <article class="card">

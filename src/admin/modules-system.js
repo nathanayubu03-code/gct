@@ -246,7 +246,7 @@ export async function settingsModule(c, rest) {
         v = n;
       }
       if (r.skey.startsWith('social_') && v && !/^https:\/\/[^\s<>"]+$/.test(v)) { errors[r.skey] = 'Le lien doit commencer par https://'; continue; }
-      if (['email', 'mail_from', 'mail_to'].includes(r.skey) && v && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) { errors[r.skey] = 'Adresse e-mail invalide.'; continue; }
+      if (['email', 'email_2', 'mail_from', 'mail_to'].includes(r.skey) && v && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) { errors[r.skey] = 'Adresse e-mail invalide.'; continue; }
       if (['map_lat', 'map_lng', 'map_zoom'].includes(r.skey) && v && !Number.isFinite(Number(v))) { errors[r.skey] = 'Nombre attendu.'; continue; }
       if (r.skey === 'languages_active') v = v.split(',').map((x) => x.trim()).filter((x) => ['fr', 'en', 'sw'].includes(x)).join(',') || 'fr';
       if (['site_name', 'email', 'phone_1'].includes(r.skey) && !v) { errors[r.skey] = 'Champ obligatoire.'; continue; }

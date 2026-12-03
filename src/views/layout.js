@@ -230,6 +230,7 @@ ${body}
         ${companyPhones(c).map((p) => html`<li>${icon('phone')}<a href="${telHref(p)}">${phoneDisplay(p)}</a></li>`)}
         <li>${icon('whatsapp')}<a href="${waLink(c, t('whatsapp_default_msg'))}" rel="noopener">WhatsApp</a></li>
         <li>${icon('mail')}<a href="mailto:${setting('email')}">${setting('email')}</a></li>
+        ${setting('email_2') ? html`<li>${icon('mail')}<a href="mailto:${setting('email_2')}">${setting('email_2')}</a></li>` : ''}
       </ul>
       <h2 class="mt-2">${t('newsletter_title')}</h2>
       <p>${t('newsletter_text')}</p>
