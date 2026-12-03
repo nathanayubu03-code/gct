@@ -10,6 +10,7 @@ import {
   setupPage, loginPage, logoutHandler, changePasswordPage, forgotPage, resetPage, dashboardPage,
 } from './pages.js';
 import { handleResource } from './crud.js';
+import { trashModule } from './revisions.js';
 import * as R from './resources.js';
 import { quotesModule, messagesModule, applicationsModule, shipmentsModule, careersTabs } from './modules-clients.js';
 import {
@@ -51,6 +52,7 @@ const HANDLERS = {
   newsletter: newsletterModule,
   parametres: settingsModule,
   utilisateurs: usersModule,
+  corbeille: trashModule,
   journal: journalModule,
   sauvegarde: backupModule,
 };

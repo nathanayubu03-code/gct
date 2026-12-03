@@ -4,13 +4,32 @@
 
 export const NOW = "datetime('now','+2 hours')"; // heure de Goma (UTC+2, pas d'heure d'été)
 
+/**
+ * Coupures passagères de D1 (réseau, redémarrage du stockage, surcharge) :
+ * une lecture est retentée deux fois avant d'abandonner. Les écritures ne sont
+ * jamais retentées, pour ne pas enregistrer deux fois la même demande.
+ */
+const TRANSIENT = /network connection lost|connection (?:reset|closed)|timed? ?out|overloaded|reset because|internal error|temporarily unavailable|try again/i;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export async function withRetry(fn, tries = 3) {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (i >= tries || !TRANSIENT.test(String(err?.message || err))) throw err;
+      await wait(i * 150);
+    }
+  }
+}
+
 export async function all(db, sql, ...params) {
-  const r = await db.prepare(sql).bind(...params).all();
+  const r = await withRetry(() => db.prepare(sql).bind(...params).all());
   return r.results || [];
 }
 
 export async function one(db, sql, ...params) {
-  return (await db.prepare(sql).bind(...params).first()) ?? null;
+  return (await withRetry(() => db.prepare(sql).bind(...params).first())) ?? null;
 }
 
 export async function value(db, sql, ...params) {

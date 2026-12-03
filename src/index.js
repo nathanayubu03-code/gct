@@ -162,10 +162,44 @@ export default {
       return await handle(request, env, ctx);
     } catch (err) {
       console.error(err && err.stack ? err.stack : err);
-      const detail = env.APP_ENV === 'dev' ? `\n\n${err && err.stack}` : '';
-      return new Response(`Une erreur est survenue. Réessayez dans un instant ou appelez-nous.${detail}`, {
-        status: 500, headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-      });
+      const detail = env.APP_ENV === 'dev' ? String(err && err.stack) : '';
+      return errorPage(request, detail);
     }
   },
 };
+
+/**
+ * Page affichée en cas de panne (base de données coupée, bug). Elle ne dépend de rien :
+ * ni base, ni fichiers. Le visiteur garde toujours un moyen de joindre l'entreprise.
+ */
+function errorPage(request, detail = '') {
+  const wantsHtml = (request.headers.get('Accept') || '').includes('text/html');
+  if (!wantsHtml || new URL(request.url).pathname.startsWith('/api/')) {
+    return new Response('Une erreur est survenue. Réessayez dans un instant ou appelez le +243 810 750 453.' + (detail ? `\n\n${detail}` : ''), {
+      status: 500, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
+  }
+  const esc = (t) => t.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const body = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Un instant… | GLOBAL CARGO TRANSPORT</title>
+<style>body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#F2F7FB;color:#0F2233;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box}
+main{max-width:480px;background:#fff;border-radius:16px;padding:28px;box-shadow:0 4px 16px rgba(15,34,51,.08);text-align:center}
+h1{color:#006FB3;font-size:1.4rem;margin:0 0 12px}p{line-height:1.5;margin:0 0 16px}
+a.b{display:block;margin:10px 0;padding:14px;border-radius:10px;font-weight:700;text-decoration:none;color:#fff;background:#006FB3}
+a.w{background:#1B7F3B}pre{text-align:left;white-space:pre-wrap;font-size:12px;color:#7a1f1f}</style></head>
+<body><main><h1>GLOBAL CARGO TRANSPORT</h1>
+<p>Le site rencontre un petit problème. Réessayez dans une minute.</p>
+<p>Vous pouvez nous joindre tout de suite :</p>
+<a class="b w" href="https://wa.me/243810750453">WhatsApp : +243 810 750 453</a>
+<a class="b" href="tel:+243810750453">Appeler : +243 810 750 453</a>
+<a class="b" href="tel:+243991712645">Appeler : +243 991 712 645</a>
+<p><a href="/">Réessayer</a></p>${detail ? `<pre>${esc(detail)}</pre>` : ''}</main></body></html>`;
+  return new Response(body, {
+    status: 500,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '60',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin',
+    },
+  });
+}

@@ -15,6 +15,7 @@ import { icon, slugify } from '../lib/util.js';
 import { checkUpload, storeUpload, filesEnabled } from '../lib/files.js';
 import { adminLayout } from './layout.js';
 import { csrfOk, logActivity } from './auth.js';
+import { snapshot, historySection, restoreVersion } from './revisions.js';
 import { csrfInput, redirectTo, flashFrom, pageTitle, deleteButton, pager, filterBar, table, pageNumber } from './ui.js';
 
 export const LANG_LABEL = { fr: 'FR', en: 'EN', sw: 'SW' };
@@ -212,6 +213,7 @@ async function editPage(c, res, row, errors = {}, posted = null) {
   </form>
   ${!isNew && res.rowActions ? html`<div class="row-actions">${res.rowActions(c, row)}</div>` : ''}
   ${!isNew && res.sections ? await res.sections(c, row) : ''}
+  ${!isNew ? await historySection(c, res.table, row.id, `${res.base}/${row.id}/restaurer`) : ''}
   ${!isNew && res.deletable !== false ? html`<div class="danger-zone"><h2>Zone de suppression</h2>${deleteButton(c, `${res.base}/${row.id}/supprimer`, `Supprimer ${res.singular}`)}</div>` : ''}
   `);
   if (Object.keys(errors).length) page.status = 422;
@@ -238,6 +240,7 @@ async function save(c, res, row) {
   const cols = Object.keys(values);
   let id = row?.id;
   if (id) {
+    await snapshot(c, res.table, row, 'update', { ...meta(res, row), next: values });
     if (cols.length) await run(c.db, `UPDATE ${res.table} SET ${cols.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`, ...cols.map((k) => values[k]), id);
   } else {
     const r = await run(c.db, `INSERT INTO ${res.table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`, ...cols.map((k) => values[k]));
@@ -249,6 +252,12 @@ async function save(c, res, row) {
   return redirectTo(c, `${res.base}/${id}?ok=${row?.id ? 'enregistre' : 'cree'}`);
 }
 
+/** Informations gardées avec chaque copie (historique et corbeille). */
+const meta = (res, row) => ({
+  module: res.module, label: res.label, viewUrl: `${res.base}/${row.id}`,
+  title: res.title ? res.title(row) : `#${row.id}`,
+});
+
 async function remove(c, res, row) {
   const data = await c.request.formData();
   if (!csrfOk(c, data)) return new Response('Jeton de sécurité invalide.', { status: 403 });
@@ -256,6 +265,7 @@ async function remove(c, res, row) {
     const problem = await res.beforeDelete(c, row);
     if (problem) return redirectTo(c, `${res.base}/${row.id}?erreur=${encodeURIComponent(problem)}`);
   }
+  await snapshot(c, res.table, row, 'delete', meta(res, row));
   await run(c.db, `DELETE FROM ${res.table} WHERE id = ?`, row.id);
   await logActivity(c, 'delete', res.table, row.id, `${res.label} : ${res.title ? res.title(row) : '#' + row.id}`);
   return redirectTo(c, `${res.base}?ok=supprime`);
@@ -275,6 +285,12 @@ export async function handleResource(c, res, rest) {
   if (!m[2]) return post ? save(c, res, row) : editPage(c, res, row);
   if (!post) return null;
   if (m[2] === 'supprimer' && res.deletable !== false) return remove(c, res, row);
+  if (m[2] === 'restaurer') {
+    const data = await c.request.formData();
+    if (!csrfOk(c, data)) return new Response('Jeton de sécurité invalide.', { status: 403 });
+    const r = await restoreVersion(c, res.table, row, data, meta(res, row));
+    return redirectTo(c, `${res.base}/${row.id}` + (r.ok ? '?ok=restaure' : '?erreur=' + encodeURIComponent(r.error)));
+  }
   const action = res.actions?.[m[2]];
   if (action) {
     const data = await c.request.formData();

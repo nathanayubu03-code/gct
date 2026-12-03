@@ -13,6 +13,7 @@ const FLASH = {
   enregistre: 'Modifications enregistrées.', cree: 'Élément créé.', supprime: 'Élément supprimé.', duplique: 'Copie créée : vérifiez les dates.',
   envoye: 'Fichier envoyé.', ajoute: 'Ajouté.', statut: 'Statut mis à jour.', note: 'Note ajoutée.', converti: 'Expédition créée à partir de la demande de proforma.',
   mdp: 'Mot de passe provisoire créé. Transmettez-le à la personne par un moyen sûr.', sauvegarde: 'Sauvegarde exportée.',
+  restaure: 'Version précédente rétablie. La version remplacée reste dans l\'historique.', recupere: 'Élément récupéré de la corbeille.',
 };
 export function flashFrom(c) {
   const ok = c.url.searchParams.get('ok');

@@ -26,6 +26,7 @@ export const MODULES = [
   ['newsletter', 'Lettre d\'information', 'mail', '/admin/newsletter', ['editeur', 'commercial'], 'Contenus'],
   ['parametres', 'Paramètres', 'customs', '/admin/parametres', [], 'Administration'],
   ['utilisateurs', 'Utilisateurs', 'users', '/admin/utilisateurs', [], 'Administration'],
+  ['corbeille', 'Corbeille', 'close', '/admin/corbeille', ['editeur', 'operations', 'commercial'], 'Administration'],
   ['journal', 'Journal d\'activité', 'eye', '/admin/journal', [], 'Administration'],
   ['sauvegarde', 'Sauvegarde', 'download', '/admin/sauvegarde', [], 'Administration'],
 ];

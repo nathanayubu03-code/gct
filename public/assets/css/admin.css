@@ -256,3 +256,10 @@ h2 { font-size: 1.08rem; }
 .media-grid span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .media-preview { max-width: 100%; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 12px; }
 .panel h3 { margin-top: 20px; }
+
+/* Historique des versions et corbeille */
+.history { margin-top: 24px; }
+.history h2 { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; margin: 0 0 8px; }
+.history__list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.history__list li { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #FAFCFE; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }

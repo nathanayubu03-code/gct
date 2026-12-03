@@ -8,6 +8,7 @@ import { checkUpload, storeUpload, filesEnabled } from '../lib/files.js';
 import { adminLayout } from './layout.js';
 import { csrfOk, logActivity } from './auth.js';
 import { handleResource } from './crud.js';
+import { snapshot } from './revisions.js';
 import { MODE_OPTIONS } from './resources.js';
 import { csrfInput, redirectTo, flashFrom, pageTitle, deleteButton, pager, filterBar, table, badge, pageNumber, csvResponse } from './ui.js';
 
@@ -250,6 +251,7 @@ async function quoteAction(c, q, action, data) {
   if (action === 'supprimer' && c._user.role === 'super_admin') {
     const files = await all(c.db, 'SELECT stored_name FROM quote_files WHERE quote_id = ?', q.id);
     if (filesEnabled(c.env)) for (const f of files) await c.env.FILES.delete(f.stored_name);
+    await snapshot(c, 'quotes', q, 'delete', { module: 'devis', label: 'Demandes de proforma', title: `${q.reference} · ${q.contact_name}`, viewUrl: `/admin/devis/${q.reference}` });
     await run(c.db, 'DELETE FROM quotes WHERE id = ?', q.id);
     await logActivity(c, 'delete', 'quotes', q.id, `Demande ${q.reference} supprimée`);
     return redirectTo(c, '/admin/devis?ok=supprime');
@@ -290,6 +292,7 @@ export async function messagesModule(c, rest) {
     const data = await c.request.formData();
     if (!csrfOk(c, data)) return forbidden();
     if (m[2] === 'supprimer') {
+      await snapshot(c, 'messages', msg, 'delete', { module: 'messages', label: 'Messages', title: `${msg.full_name} : ${msg.subject || ''}`, viewUrl: `/admin/messages/${msg.id}` });
       await run(c.db, 'DELETE FROM messages WHERE id = ?', msg.id);
       await logActivity(c, 'delete', 'messages', msg.id, `Message de ${msg.full_name}`);
       return redirectTo(c, '/admin/messages?ok=supprime');

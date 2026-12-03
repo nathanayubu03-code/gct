@@ -87,6 +87,14 @@ Le bouton **Exporter en CSV** produit un fichier lisible dans Excel, avec les fi
 
 ---
 
+## 5. Annuler une erreur ou récupérer un élément supprimé
+
+Chaque fiche (actualité, page, service, événement, témoignage…) garde ses 30 dernières versions. En bas de la fiche, le bloc **Historique des modifications** liste les versions remplacées : cliquez sur **Revenir à cette version**. La version que vous remplacez reste elle aussi dans l'historique, donc un retour en arrière peut toujours être annulé.
+
+Un élément supprimé, une demande de proforma ou un message compris, va dans la **Corbeille** (menu Administration) pendant 6 mois. **Récupérer** le remet exactement comme avant. Les pièces jointes d'une demande supprimée ne reviennent pas.
+
+Pour une erreur plus grave (beaucoup de données touchées), Cloudflare garde aussi l'état complet de la base des derniers jours : Storage & Databases > D1 > gct-db > Time Travel. Demandez de l'aide avant de l'utiliser, car tout revient à l'heure choisie.
+
 ## Les autres modules en bref
 
 | Module | À quoi il sert |
