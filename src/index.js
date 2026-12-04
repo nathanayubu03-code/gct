@@ -5,6 +5,7 @@
  * Toutes les autres adresses arrivent ici et sont dirigées vers la bonne page.
  */
 import { createContext } from './lib/util.js';
+import { protectBrand } from './lib/brand.js';
 import { securityHeaders } from './lib/security.js';
 import { homePage } from './pages/home.js';
 import { notFoundPage, maintenancePage, newsletterHandler, robotsTxt } from './pages/misc.js';
@@ -153,7 +154,7 @@ async function handle(request, env, ctx) {
   if (c.setLangCookie) {
     headers.append('Set-Cookie', `lang=${c.lang}; Path=/; Max-Age=31536000; SameSite=Lax; HttpOnly${c.isHttps ? '; Secure' : ''}`);
   }
-  return new Response(request.method === 'HEAD' ? null : String(out), { status, headers });
+  return new Response(request.method === 'HEAD' ? null : protectBrand(String(out)), { status, headers });
 }
 
 export default {
@@ -203,3 +204,4 @@ a.w{background:#1B7F3B}pre{text-align:left;white-space:pre-wrap;font-size:12px;c
     },
   });
 }
+

@@ -41,7 +41,7 @@ export function adminLayout(c, page, body) {
   <aside class="sidebar" id="sidebar" aria-label="Menu de l'administration">
     <a class="sidebar__brand" href="/admin">
       <img src="/assets/img/logo-mini.webp" alt="" width="36" height="44">
-      <span>GLOBAL CARGO<br><small>Administration</small></span>
+      <span><span translate="no">GLOBAL CARGO</span><br><small>Administration</small></span>
     </a>
     <nav>
       ${groups.map((g) => html`

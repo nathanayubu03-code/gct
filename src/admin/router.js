@@ -4,6 +4,7 @@
  * ET le rôle correspondant au module, vérifié ici côté serveur.
  */
 import { securityHeaders } from '../lib/security.js';
+import { protectBrand } from '../lib/brand.js';
 import { currentUser, cookieName } from './auth.js';
 import { can, moduleByKey } from './permissions.js';
 import {
@@ -70,7 +71,7 @@ const SLUG_TO_MODULE = Object.fromEntries(Object.values(moduleByKey).map((m) => 
 
 export async function handleAdmin(c) {
   const out = await route(c);
-  const res = out instanceof Response ? out : new Response(String(out), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  const res = out instanceof Response ? out : new Response(protectBrand(String(out)), { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   // Pages privées : jamais en cache, jamais indexées
   const headers = new Headers(res.headers);
   for (const [k, v] of Object.entries(securityHeaders(c.nonce, c.isHttps))) headers.set(k, v);

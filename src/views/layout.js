@@ -157,7 +157,7 @@ ${alert ? html`
   <div class="wrap site-header__inner">
     <a class="brand" href="/">
       <img src="${logoSmall}" alt="" width="46" height="56">
-      <span class="brand__name">GLOBAL CARGO<br>TRANSPORT<small>SARL</small></span>
+      <span class="brand__name" translate="no">GLOBAL CARGO<br>TRANSPORT<small>SARL</small></span>
     </a>
     <button class="nav-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" data-label-open="${t('open_menu')}" data-label-close="${t('close_menu')}">
       ${icon('menu')}<span>${t('menu')}</span>
